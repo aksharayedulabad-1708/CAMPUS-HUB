@@ -1,7 +1,33 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// In-memory runtime API key storage (can also be read from process.env)
-let runtimeGeminiApiKey: string = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY || '';
+// Helper to safely load API key from environment or local .env file
+function loadInitialGeminiKey(): string {
+  if (process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 10) {
+    return process.env.GEMINI_API_KEY.trim();
+  }
+  if (process.env.VITE_GEMINI_API_KEY && process.env.VITE_GEMINI_API_KEY.trim().length > 10) {
+    return process.env.VITE_GEMINI_API_KEY.trim();
+  }
+  try {
+    const envPath = path.resolve(process.cwd(), '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf-8');
+      const match = content.match(/^(?:VITE_)?GEMINI_API_KEY\s*=\s*([^\r\n]+)/m);
+      if (match && match[1]) {
+        const key = match[1].trim().replace(/^['"]|['"]$/g, '');
+        if (key && key.length > 10) return key;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+// In-memory runtime API key storage (never exposed to browser clients)
+let runtimeGeminiApiKey: string = loadInitialGeminiKey();
 
 // Parse JSON body helper for Node http request
 export const parseJsonBody = (req: IncomingMessage): Promise<any> => {
@@ -35,6 +61,307 @@ export const sendJson = (res: ServerResponse, statusCode: number, data: any) => 
 };
 
 /**
+ * Verify a Google Gemini API key by making a lightweight test ping to the API.
+ */
+async function verifyGeminiApiKey(
+  apiKey: string
+): Promise<{ valid: boolean; error?: string; latencyMs?: number; model?: string }> {
+  const startTime = Date.now();
+  const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
+    const res = await fetch(testUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'Respond with OK' }] }],
+        generationConfig: { maxOutputTokens: 5, temperature: 0.1 },
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    const latencyMs = Date.now() - startTime;
+    if (res.ok) {
+      return { valid: true, latencyMs, model: 'gemini-1.5-flash' };
+    }
+
+    const errorJson: any = await res.json().catch(() => null);
+    const errorMsg =
+      errorJson?.error?.message || `HTTP ${res.status} Authentication or Quota Error`;
+    return { valid: false, error: errorMsg, latencyMs };
+  } catch (err: any) {
+    return {
+      valid: false,
+      error:
+        err.name === 'AbortError'
+          ? 'Connection timed out (8s limit reached)'
+          : err.message || 'Network error connecting to Google Gemini API',
+    };
+  }
+}
+
+/**
+ * Ranked Resource Match Interface
+ */
+export interface RankedResourceMatch {
+  resource: any;
+  score: number;
+  matchReason: string;
+}
+
+/**
+ * Intelligent Academic Relevance Engine:
+ * Matches query keywords, academic subjects, tags, syllabus outcomes, and student profile preferences
+ */
+export function findRelevantResources(
+  query: string,
+  profile: any = {},
+  libraryResources: any[] = [],
+  limit: number = 3
+): RankedResourceMatch[] {
+  if (!Array.isArray(libraryResources) || libraryResources.length === 0) {
+    return [];
+  }
+
+  const q = (query || '').toLowerCase().trim();
+  const studentBranch = (profile?.branch || 'CSE').toLowerCase();
+  const studentYear = (profile?.year || '2nd Year').toLowerCase();
+  const studentSemester = Number(profile?.semester || 3);
+  const studentPreferred: string[] = Array.isArray(profile?.preferredSubjects)
+    ? profile.preferredSubjects.map((s: string) => s.toLowerCase())
+    : [];
+
+  const candidates: RankedResourceMatch[] = [];
+
+  for (const r of libraryResources) {
+    // Only approved resources can be recommended!
+    if (r.status && r.status !== 'approved') continue;
+
+    let score = 0;
+    const reasons: string[] = [];
+
+    const titleLower = (r.title || '').toLowerCase();
+    const subjectLower = (r.subject || '').toLowerCase();
+    const codeLower = (r.subjectCode || '').toLowerCase();
+    const tagsLower = Array.isArray(r.tags) ? r.tags.map((t: string) => t.toLowerCase()) : [];
+    const categoryLower = (r.category || '').toLowerCase();
+
+    // 1. Exact Subject Code match (e.g. "CS201", "CS301", "MA101")
+    if (codeLower && q.includes(codeLower)) {
+      score += 100;
+      reasons.push(`Direct Course Code Match (${r.subjectCode})`);
+    }
+
+    // 2. Query keywords matching subject or title
+    if (subjectLower && q.includes(subjectLower)) {
+      score += 60;
+      reasons.push(`Matches Subject: ${r.subject}`);
+    } else {
+      const subWords = subjectLower.split(/\s+/).filter((w: string) => w.length > 3);
+      for (const sw of subWords) {
+        if (q.includes(sw)) {
+          score += 30;
+          reasons.push(`Matches Core Subject: ${r.subject}`);
+          break;
+        }
+      }
+    }
+
+    // 3. Domain topic checks
+    // Data Structures & Algorithms
+    if (
+      (q.includes('dsa') ||
+        q.includes('data structure') ||
+        q.includes('algorithm') ||
+        q.includes('binary tree') ||
+        q.includes('tree') ||
+        q.includes('graph') ||
+        q.includes('linked list') ||
+        q.includes('recursion') ||
+        q.includes('stack') ||
+        q.includes('queue') ||
+        q.includes('sorting') ||
+        q.includes('leetcode')) &&
+      (codeLower.includes('cs201') || subjectLower.includes('data structure'))
+    ) {
+      score += 85;
+      reasons.push('Covers Trees, Graphs & Algorithms (CS201)');
+    }
+
+    // Operating Systems
+    if (
+      (q.includes('os') ||
+        q.includes('operating system') ||
+        q.includes('deadlock') ||
+        q.includes('process') ||
+        q.includes('semaphore') ||
+        q.includes('paging') ||
+        q.includes('scheduling') ||
+        q.includes('virtual memory')) &&
+      (codeLower.includes('cs301') || subjectLower.includes('operating system'))
+    ) {
+      score += 85;
+      reasons.push('Covers CPU Scheduling, Deadlocks & Paging (CS301)');
+    }
+
+    // Database Systems (DBMS)
+    if (
+      (q.includes('dbms') ||
+        q.includes('database') ||
+        q.includes('sql') ||
+        q.includes('query') ||
+        q.includes('normalization') ||
+        q.includes('schema') ||
+        q.includes('join') ||
+        q.includes('relational') ||
+        q.includes('table')) &&
+      (codeLower.includes('cs204') || subjectLower.includes('database'))
+    ) {
+      score += 85;
+      reasons.push('Covers SQL Queries, Normalization & Triggers (CS204)');
+    }
+
+    // Computer Organization & Architecture
+    if (
+      (q.includes('coa') ||
+        q.includes('architecture') ||
+        q.includes('cache') ||
+        q.includes('mips') ||
+        q.includes('pipelining') ||
+        q.includes('microprocessor') ||
+        q.includes('booth') ||
+        q.includes('organization')) &&
+      (codeLower.includes('cs203') || subjectLower.includes('computer organization'))
+    ) {
+      score += 85;
+      reasons.push('Covers Pipelining, Cache Memory & MIPS (CS203)');
+    }
+
+    // Python & Problem Solving
+    if (
+      (q.includes('python') ||
+        q.includes('loop') ||
+        q.includes('programming') ||
+        q.includes('coding') ||
+        q.includes('fresher') ||
+        q.includes('beginner')) &&
+      (codeLower.includes('cs101') || subjectLower.includes('python'))
+    ) {
+      score += 75;
+      reasons.push('Problem Solving & Python Programming (CS101)');
+    }
+
+    // Engineering Mathematics
+    if (
+      (q.includes('math') ||
+        q.includes('calculus') ||
+        q.includes('linear algebra') ||
+        q.includes('matrix') ||
+        q.includes('eigen') ||
+        q.includes('derivative') ||
+        q.includes('integral')) &&
+      (codeLower.includes('ma101') || subjectLower.includes('mathematics'))
+    ) {
+      score += 75;
+      reasons.push('Engineering Mathematics & Calculus (MA101)');
+    }
+
+    // Syllabus queries
+    if (
+      (q.includes('syllabus') ||
+        q.includes('curriculum') ||
+        q.includes('course outcomes') ||
+        q.includes('credits') ||
+        q.includes('units') ||
+        q.includes('subject list')) &&
+      categoryLower.includes('syllabus')
+    ) {
+      score += 90;
+      reasons.push('Official University Curriculum & Course Outcomes');
+    }
+
+    // Timetable queries
+    if (
+      (q.includes('timetable') ||
+        q.includes('schedule') ||
+        q.includes('classes') ||
+        q.includes('lectures') ||
+        q.includes('routine') ||
+        q.includes('timing')) &&
+      categoryLower.includes('timetable')
+    ) {
+      score += 90;
+      reasons.push('Official Department Weekly Timetable');
+    }
+
+    // Exam / PYQ Intent
+    if (
+      q.includes('exam') ||
+      q.includes('pyq') ||
+      q.includes('past paper') ||
+      q.includes('question paper') ||
+      q.includes('midterm') ||
+      q.includes('endsem') ||
+      q.includes('test')
+    ) {
+      if (
+        categoryLower.includes('previous question papers') ||
+        categoryLower.includes('exam prep guide')
+      ) {
+        score += 55;
+        reasons.push('Solved Past University Question Papers');
+      }
+    }
+
+    // Tag matching
+    for (const tag of tagsLower) {
+      if (tag.length > 2 && q.includes(tag)) {
+        score += 20;
+        reasons.push(`Key Concept: ${tag}`);
+        break;
+      }
+    }
+
+    // 4. Student profile affinity boosts
+    if (r.branch && r.branch.toLowerCase() === studentBranch) {
+      score += 20;
+    }
+    if (r.year && r.year.toLowerCase() === studentYear) {
+      score += 15;
+    }
+    if (r.semester && Number(r.semester) === studentSemester) {
+      score += 15;
+    }
+    if (studentPreferred.some((pref: string) => subjectLower.includes(pref) || titleLower.includes(pref))) {
+      score += 20;
+      reasons.push('Student Preferred Subject');
+    }
+
+    // Quality signals
+    if (r.downloadsCount > 300) score += 5;
+    if (r.rating && r.rating >= 4.5) score += 5;
+
+    // Reason fallback
+    const mainReason = reasons.length > 0 ? reasons[0] : `${r.subject} (${r.year} • ${r.branch})`;
+
+    candidates.push({
+      resource: r,
+      score,
+      matchReason: mainReason,
+    });
+  }
+
+  // Sort descending by score
+  candidates.sort((a, b) => b.score - a.score);
+
+  return candidates.slice(0, limit);
+}
+
+/**
  * Handle incoming /api/ai requests
  */
 export async function handleAiRequest(req: IncomingMessage, res: ServerResponse): Promise<boolean> {
@@ -50,39 +377,109 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
     return true;
   }
 
-  // 1. Check AI Status
+  // -------------------------------------------------------------
+  // 1. GET /api/ai/status - Check AI Backend & Engine Status
+  // -------------------------------------------------------------
   if (url === '/api/ai/status' && method === 'GET') {
     const hasKey = Boolean(runtimeGeminiApiKey && runtimeGeminiApiKey.trim().length > 10);
     sendJson(res, 200, {
       success: true,
       isConfigured: hasKey,
-      activeEngine: hasKey ? 'Google Gemini 1.5 Flash (Live Cloud API)' : 'CampusHub Academic Grounding Engine (Local Grounded)',
+      activeEngine: hasKey
+        ? 'Google Gemini 1.5 Flash (Live Cloud API)'
+        : 'CampusHub Academic Grounding Engine (Local Grounded)',
       hasCustomKey: hasKey,
+      model: 'gemini-1.5-flash',
+      supportedModels: ['gemini-1.5-flash', 'gemini-2.0-flash'],
     });
     return true;
   }
 
-  // 2. Configure Gemini API Key securely on the backend
+  // -------------------------------------------------------------
+  // 2. POST /api/ai/test-connection - Test current API connection
+  // -------------------------------------------------------------
+  if (url === '/api/ai/test-connection' && method === 'POST') {
+    if (!runtimeGeminiApiKey || runtimeGeminiApiKey.trim().length <= 10) {
+      sendJson(res, 200, {
+        success: true,
+        isConnected: false,
+        activeEngine: 'CampusHub Academic Grounding Engine (Local Mode)',
+        message: 'No Google Gemini API key configured. Operating in high-speed local grounding mode.',
+      });
+      return true;
+    }
+
+    const testResult = await verifyGeminiApiKey(runtimeGeminiApiKey);
+    if (testResult.valid) {
+      sendJson(res, 200, {
+        success: true,
+        isConnected: true,
+        activeEngine: 'Google Gemini 1.5 Flash (Live Cloud API)',
+        model: testResult.model || 'gemini-1.5-flash',
+        latencyMs: testResult.latencyMs,
+        message: `Connected successfully to Google Gemini Cloud API (${testResult.latencyMs}ms)`,
+      });
+    } else {
+      sendJson(res, 200, {
+        success: false,
+        isConnected: false,
+        error: testResult.error,
+        message: 'Google Gemini connection test failed. Check key validity or rate limits.',
+      });
+    }
+    return true;
+  }
+
+  // -------------------------------------------------------------
+  // 3. POST /api/ai/configure-key - Configure & Validate Key on Server
+  // -------------------------------------------------------------
   if (url === '/api/ai/configure-key' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
-      if (body.apiKey && typeof body.apiKey === 'string') {
-        runtimeGeminiApiKey = body.apiKey.trim();
-        sendJson(res, 200, {
-          success: true,
-          message: 'Gemini API key configured successfully on the backend',
-          isConfigured: true,
-        });
-        return true;
-      } else if (body.clear) {
+      if (body.clear) {
         runtimeGeminiApiKey = '';
         sendJson(res, 200, {
           success: true,
-          message: 'Gemini API key cleared. Using local academic engine.',
+          message: 'Gemini API key cleared. Switched to CampusHub Grounded Academic Engine.',
           isConfigured: false,
+          activeEngine: 'CampusHub Academic Grounding Engine (Local Mode)',
         });
         return true;
       }
+
+      if (body.apiKey && typeof body.apiKey === 'string') {
+        const candidateKey = body.apiKey.trim();
+        if (candidateKey.length < 10) {
+          sendJson(res, 400, {
+            success: false,
+            error: 'API key is too short. Please provide a valid Google Gemini API key.',
+          });
+          return true;
+        }
+
+        // Live validation against Google Gemini
+        const verification = await verifyGeminiApiKey(candidateKey);
+        if (!verification.valid) {
+          sendJson(res, 400, {
+            success: false,
+            error: `Failed to connect with provided key: ${verification.error || 'Authentication rejected'}. Please check your key from Google AI Studio.`,
+          });
+          return true;
+        }
+
+        // Key is verified! Store in memory securely
+        runtimeGeminiApiKey = candidateKey;
+        sendJson(res, 200, {
+          success: true,
+          message: `Google Gemini API key verified and connected successfully! (${verification.latencyMs}ms)`,
+          isConfigured: true,
+          activeEngine: 'Google Gemini 1.5 Flash (Live Cloud API)',
+          model: verification.model,
+          latencyMs: verification.latencyMs,
+        });
+        return true;
+      }
+
       sendJson(res, 400, { success: false, error: 'Invalid apiKey parameter' });
       return true;
     } catch (e: any) {
@@ -91,7 +488,34 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
     }
   }
 
-  // 3. Main Chat Completion Endpoint
+  // -------------------------------------------------------------
+  // 4. POST /api/ai/recommendations - Query Relevant Course Resources
+  // -------------------------------------------------------------
+  if (url === '/api/ai/recommendations' && method === 'POST') {
+    try {
+      const body = await parseJsonBody(req);
+      const { query = '', studentProfile = {}, libraryResources = [], limit = 4 } = body;
+
+      const ranked = findRelevantResources(query, studentProfile, libraryResources, limit);
+      sendJson(res, 200, {
+        success: true,
+        count: ranked.length,
+        recommendations: ranked.map((item) => ({
+          ...item.resource,
+          matchReason: item.matchReason,
+          relevanceScore: item.score,
+        })),
+      });
+      return true;
+    } catch (err: any) {
+      sendJson(res, 500, { success: false, error: err.message });
+      return true;
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 5. POST /api/ai/chat - Main Chat Completion with Grounding
+  // -------------------------------------------------------------
   if (url === '/api/ai/chat' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
@@ -102,7 +526,15 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
         return true;
       }
 
-      // Check if Gemini API Key is configured
+      // Compute top relevant resources for this inquiry
+      const relevantMatches = findRelevantResources(message, studentProfile, libraryResources, 3);
+      const matchedResourceIds = relevantMatches.map((m) => m.resource.id);
+      const matchedResources = relevantMatches.map((m) => ({
+        ...m.resource,
+        matchReason: m.matchReason,
+      }));
+
+      // Try Google Gemini Cloud API if configured
       if (runtimeGeminiApiKey && runtimeGeminiApiKey.trim().length > 10) {
         try {
           const geminiResult = await callGoogleGeminiApi(
@@ -110,28 +542,43 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
             studentProfile,
             libraryResources,
             history,
-            runtimeGeminiApiKey
+            runtimeGeminiApiKey,
+            relevantMatches
           );
           if (geminiResult && geminiResult.reply) {
+            // Merge any additional IDs extracted by Gemini
+            const combinedIds = Array.from(
+              new Set([...geminiResult.matchedResourceIds, ...matchedResourceIds])
+            ).slice(0, 3);
+
             sendJson(res, 200, {
               success: true,
               reply: geminiResult.reply,
-              matchedResourceIds: geminiResult.matchedResourceIds,
+              matchedResourceIds: combinedIds,
+              matchedResources,
               modelUsed: 'gemini-1.5-flash',
             });
             return true;
           }
         } catch (apiErr: any) {
-          console.warn('Google Gemini API call failed, falling back to CampusHub Grounded Engine:', apiErr.message);
+          console.warn(
+            'Google Gemini API call failed, falling back to CampusHub Grounded Engine:',
+            apiErr.message
+          );
         }
       }
 
-      // Built-in Grounded Academic Reasoning Engine
+      // Fallback: CampusHub Intelligent Grounded Academic Reasoning Engine
       const fallbackResult = generateGroundedAcademicReply(message, studentProfile, libraryResources);
+      const finalIds = Array.from(
+        new Set([...fallbackResult.matchedResourceIds, ...matchedResourceIds])
+      ).slice(0, 3);
+
       sendJson(res, 200, {
         success: true,
         reply: fallbackResult.reply,
-        matchedResourceIds: fallbackResult.matchedResourceIds,
+        matchedResourceIds: finalIds,
+        matchedResources,
         modelUsed: 'campushub-academic-engine (Local Mode)',
       });
       return true;
@@ -142,7 +589,9 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
     }
   }
 
-  // 4. Document-based Q&A and PDF Summarization
+  // -------------------------------------------------------------
+  // 6. POST /api/ai/summarize-document - Document Summarization
+  // -------------------------------------------------------------
   if (url === '/api/ai/summarize-document' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
@@ -166,7 +615,9 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
     }
   }
 
-  // 5. Ask Questions specifically grounded in a document
+  // -------------------------------------------------------------
+  // 7. POST /api/ai/ask-document - Document-grounded Q&A
+  // -------------------------------------------------------------
   if (url === '/api/ai/ask-document' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
@@ -190,7 +641,9 @@ export async function handleAiRequest(req: IncomingMessage, res: ServerResponse)
     }
   }
 
-  // 6. Generate Personalized Study Plan
+  // -------------------------------------------------------------
+  // 8. POST /api/ai/study-plan - Personalized Study Plan Generator
+  // -------------------------------------------------------------
   if (url === '/api/ai/study-plan' && method === 'POST') {
     try {
       const body = await parseJsonBody(req);
@@ -227,9 +680,10 @@ async function callGoogleGeminiApi(
   profile: any,
   libraryResources: any[],
   history: any[],
-  apiKey: string
+  apiKey: string,
+  suggestedMatches: RankedResourceMatch[] = []
 ): Promise<{ reply: string; matchedResourceIds: string[] }> {
-  const resourceCatalog = libraryResources.map(r => ({
+  const resourceCatalog = libraryResources.map((r) => ({
     id: r.id,
     title: r.title,
     subject: r.subject,
@@ -240,21 +694,29 @@ async function callGoogleGeminiApi(
     tags: r.tags,
   }));
 
+  const recommendedSection =
+    suggestedMatches.length > 0
+      ? `\nTop Candidate Materials for this query:\n${suggestedMatches
+          .map((m) => `- ${m.resource.title} (${m.resource.subjectCode}): ${m.matchReason} [ID: ${m.resource.id}]`)
+          .join('\n')}\n`
+      : '';
+
   const systemInstruction = `You are the CampusHub AI Academic Advisor, an intelligent collegiate mentor helping undergraduate students excel in engineering and college coursework.
 Student Profile:
 - Name: ${profile?.name || 'Student'}
 - Academic Year: ${profile?.year || '1st Year'}
 - Branch: ${profile?.branch || 'CSE'}
 - Current Semester: ${profile?.semester || 1}
+- Preferred Subjects: ${Array.isArray(profile?.preferredSubjects) ? profile.preferredSubjects.join(', ') : 'Computer Science'}
 
 Available Approved Campus Resources Catalog:
 ${JSON.stringify(resourceCatalog, null, 2)}
-
-Strict Grounding Guidelines:
+${recommendedSection}
+Strict Grounding & Citation Guidelines:
 1. Provide structured, encouraging, high-yield academic guidance with markdown headings, bullet points, and code snippets where relevant.
-2. When referencing learning materials, ONLY cite resources from the Catalog above by mentioning their exact title and Subject Code (e.g. "Data Structures & Algorithms Handwritten Notes (CS201)").
+2. When referencing learning materials, explicitly recommend relevant resources from the Catalog above by mentioning their exact title and Subject Code (e.g. "Data Structures & Algorithms Handwritten Notes (CS201)").
 3. Never invent nonexistent external URLs or fake download links.
-4. If recommending resources, also list their exact IDs at the very end in a special tag: [RECOMMENDED_IDS: id1, id2].`;
+4. Always list the recommended resource IDs at the very end of your response in this exact format: [RECOMMENDED_IDS: id1, id2].`;
 
   const contents: any[] = [];
 
@@ -262,8 +724,8 @@ Strict Grounding Guidelines:
   if (Array.isArray(history) && history.length > 0) {
     for (const h of history.slice(-6)) {
       contents.push({
-        role: h.sender === 'user' ? 'user' : 'model',
-        parts: [{ text: h.text }],
+        role: h.role === 'user' ? 'user' : 'model',
+        parts: [{ text: h.content || h.text || '' }],
       });
     }
   }
@@ -276,6 +738,9 @@ Strict Grounding Guidelines:
 
   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -286,10 +751,12 @@ Strict Grounding Guidelines:
       contents,
       generationConfig: {
         temperature: 0.4,
-        maxOutputTokens: 1000,
+        maxOutputTokens: 1200,
       },
     }),
+    signal: controller.signal,
   });
+  clearTimeout(timeout);
 
   if (!response.ok) {
     const errorBody = await response.text();
@@ -305,10 +772,13 @@ Strict Grounding Guidelines:
   let cleanReply = rawReply;
   if (idMatch && idMatch[1]) {
     cleanReply = rawReply.replace(/\[RECOMMENDED_IDS:\s*[^\]]+\]/i, '').trim();
-    const ids = idMatch[1].split(',').map(s => s.trim()).filter(Boolean);
+    const ids = idMatch[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     matchedResourceIds.push(...ids);
   } else {
-    // Detect matched resource titles in text
+    // Detect matched resource titles or codes in text
     for (const res of libraryResources) {
       if (
         cleanReply.toLowerCase().includes(res.subjectCode.toLowerCase()) ||
@@ -329,21 +799,29 @@ Strict Grounding Guidelines:
 
 /**
  * Built-in Intelligent Academic Reasoning Engine
- * Provides high-yield, structured guidance for key student inquiries
+ * Provides high-yield, structured guidance for student inquiries
  */
 function generateGroundedAcademicReply(
   query: string,
   profile: any = {},
   library: any[] = []
 ): { reply: string; matchedResourceIds: string[] } {
-  const q = query.toLowerCase().trim();
-  const year = profile.year || '1st Year';
+  const q = (query || '').toLowerCase().trim();
+  const year = profile.year || '2nd Year';
   const branch = profile.branch || 'CSE';
 
   // 1. Data Structures & Algorithms
-  if (q.includes('data structures') || q.includes('dsa') || q.includes('algorithm') || q.includes('binary tree') || q.includes('leetcode')) {
+  if (
+    q.includes('data structures') ||
+    q.includes('dsa') ||
+    q.includes('algorithm') ||
+    q.includes('binary tree') ||
+    q.includes('tree') ||
+    q.includes('graph') ||
+    q.includes('leetcode')
+  ) {
     const matched = library.filter(
-      r => r.subjectCode === 'CS201' || r.subject.toLowerCase().includes('data structure')
+      (r) => r.subjectCode === 'CS201' || r.subject.toLowerCase().includes('data structure')
     );
     const reply = `### 🚀 Step-by-Step Roadmap to Master Data Structures & Algorithms
 
@@ -371,13 +849,21 @@ Check out our department-approved **CS201 Data Structures & Algorithms Handwritt
 
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id).slice(0, 2),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
     };
   }
 
   // 2. What should a first-year student focus on?
-  if (q.includes('first-year') || q.includes('fresher') || q.includes('1st year') || q.includes('focus on') || q.includes('starting college')) {
-    const matched = library.filter(r => r.year === '1st Year' || r.subjectCode === 'CS101' || r.subjectCode === 'MA101');
+  if (
+    q.includes('first-year') ||
+    q.includes('fresher') ||
+    q.includes('1st year') ||
+    q.includes('focus on') ||
+    q.includes('starting college')
+  ) {
+    const matched = library.filter(
+      (r) => r.year === '1st Year' || r.subjectCode === 'CS101' || r.subjectCode === 'MA101'
+    );
     const reply = `### 🎓 First-Year ${branch} Success Blueprint
 
 Entering college academics is an exciting transition. As a first-year student, avoid the common trap of waiting until the final month before exams. Focus on these 4 pillars:
@@ -403,13 +889,19 @@ Explore our verified **CS101 Problem Solving & Python Programming** and **MA101 
 
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id).slice(0, 2),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
     };
   }
 
   // 3. Explain Python loops in simple language
-  if (q.includes('python loop') || (q.includes('python') && q.includes('loop')) || q.includes('explain loop')) {
-    const matched = library.filter(r => r.subjectCode === 'CS101' || r.tags.some((t: string) => t.toLowerCase().includes('python')));
+  if (
+    q.includes('python loop') ||
+    (q.includes('python') && q.includes('loop')) ||
+    q.includes('explain loop')
+  ) {
+    const matched = library.filter(
+      (r) => r.subjectCode === 'CS101' || r.tags?.some((t: string) => t.toLowerCase().includes('python'))
+    );
     const reply = `### 🐍 Python Loops Explained in Simple Language
 
 Think of a **loop** like a washing machine cycle: instead of washing each piece of clothing manually one by one, you give the machine an instruction: *"Repeat this cycle for every item in the basket until it's empty."*
@@ -458,14 +950,22 @@ Check our **CS101 Python Programming Lecture Notes** below for hands-on exercise
 
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id).slice(0, 1),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 1),
     };
   }
 
   // 4. How should I prepare for semester examinations?
-  if (q.includes('prepare') || q.includes('exam') || q.includes('semester exam') || q.includes('study for exam')) {
+  if (
+    q.includes('prepare') ||
+    q.includes('exam') ||
+    q.includes('semester exam') ||
+    q.includes('study for exam')
+  ) {
     const matched = library.filter(
-      r => r.category === 'Previous Question Papers' || r.category === 'Exam Prep Guide' || r.branch === branch
+      (r) =>
+        r.category === 'Previous Question Papers' ||
+        r.category === 'Exam Prep Guide' ||
+        r.branch === branch
     );
     const reply = `### 📋 3-Phase High-Yield Semester Exam Strategy
 
@@ -490,68 +990,84 @@ Access our **Previous Year Midterm & Endsem Question Papers** and **Exam Prepara
 
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id).slice(0, 2),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
     };
   }
 
-  // 5. Recommend resources for learning programming
-  if (q.includes('recommend') || q.includes('learning programming') || q.includes('coding') || q.includes('resources for')) {
+  // 5. Database Systems / SQL / DBMS
+  if (
+    q.includes('dbms') ||
+    q.includes('database') ||
+    q.includes('sql') ||
+    q.includes('normalization') ||
+    q.includes('query')
+  ) {
     const matched = library.filter(
-      r => r.category === 'Lecture Notes' || r.subjectCode === 'CS101' || r.subjectCode === 'CS201'
+      (r) => r.subjectCode === 'CS204' || r.subject.toLowerCase().includes('database')
     );
-    const reply = `### 💻 Top Curated Programming Resources for ${branch}
+    const reply = `### 🗄️ Database Management Systems (CS204) Quick Mastery
 
-Here is our handpicked roadmap to learn modern software engineering from the ground up:
+For semester examinations and software engineering, DBMS revolves around 3 fundamental pillars:
 
-1. **Foundations (Python & C++)**
-   - **Interactive Practice**: LeetCode (Beginner 75), HackerRank (Problem Solving tracks).
-   - **Documentation**: Official Python Docs & cppreference.
-   - **Campus Resource**: *CS101 Problem Solving & Python Programming Notes*.
+1. **Relational Algebra & Normalization (1NF, 2NF, 3NF, BCNF)**
+   - Eliminate insertion, deletion, and update anomalies through functional dependency decomposition.
+   - Practice finding candidate keys and minimal covers.
 
-2. **Data Structures & Algorithms**
-   - **Visualization**: VisuAlgo.net (interactive animations of BST, Sorting, Graphs).
-   - **Handbook**: *CS201 Data Structures Complete Lecture Notes* (with dry runs and diagrams).
+2. **Transaction Processing & ACID Properties**
+   - **Atomicity, Consistency, Isolation, Durability**.
+   - Concurrency control: Two-Phase Locking (2PL), Timestamp Ordering, and Deadlock prevention algorithms.
 
-3. **Web & Systems Development**
-   - **Fullstack**: Full Stack Open (University of Helsinki) or The Odin Project.
-   - **Git & Linux**: Learn basic terminal navigation and GitHub commit workflows early.
+3. **Complex SQL Queries & Indexing**
+   - Inner vs Outer JOINs, Subqueries, and GROUP BY / HAVING aggregations.
+   - B-Tree vs Hash indexing tradeoffs.
 
-Check out our campus-verified resources directly below to download printable notes!`;
+📚 **Campus Library Recommendation:**
+Access our **CS204 Database Management Systems Practical Lab Manual & SQL Queries** below for full query templates and normalization worksheets.`;
 
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id).slice(0, 2),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
     };
   }
 
-  // 6. Help me create a weekly study routine
-  if (q.includes('weekly') || q.includes('routine') || q.includes('schedule') || q.includes('timetable') || q.includes('plan')) {
-    const reply = `### 📅 Balanced Weekly Study Schedule for ${year} ${branch}
+  // 6. Computer Organization & Architecture
+  if (
+    q.includes('coa') ||
+    q.includes('architecture') ||
+    q.includes('cache') ||
+    q.includes('pipelining') ||
+    q.includes('mips')
+  ) {
+    const matched = library.filter(
+      (r) => r.subjectCode === 'CS203' || r.subject.toLowerCase().includes('computer organization')
+    );
+    const reply = `### ⚙️ Computer Organization & Architecture (CS203) Exam Focus
 
-Here is a sustainable, burnout-free weekly schedule designed around typical college lecture hours:
+Key scoring topics frequently tested in university examinations:
 
-| Day | Focus Area | Recommended Duration | Key Objective |
-| :--- | :--- | :--- | :--- |
-| **Monday** | Core Theory (e.g. ${branch} Core Subjects) | 2 hours | Review lecture notes taken during the day; summarize key formulas |
-| **Tuesday** | Programming / Lab Practice | 2.5 hours | Code 2–3 DSA problems or complete weekly lab manual assignments |
-| **Wednesday** | Mathematics & Derivations | 2 hours | Solve 5 numerical problems from MA101/Calculus |
-| **Thursday** | Secondary Core / Elective | 1.5 hours | Catch up on assignment writeups and reading assignments |
-| **Friday** | Weekly Consolidation | 2 hours | Flashcard review; test yourself on definitions and theorems |
-| **Saturday** | Project / Deep Coding / Hackathon | 3 hours | Build mini-projects, contribute to campus club repos |
-| **Sunday** | Rest & Next Week Prep | 1.5 hours | Light preview of upcoming syllabus topics; recharge |
+1. **Instruction Pipelining & Hazard Handling**
+   - Structural, Data (RAW, WAR, WAW), and Control hazards.
+   - Speedup formulas: $S = \\frac{n \\cdot k}{k + n - 1}$ and CPI calculation.
 
-💡 **Pro-Tip**: Use the **Pomodoro Technique** (50 minutes study + 10 minutes break) to maintain sharp concentration without cognitive fatigue!`;
+2. **Cache Memory Mapping Techniques**
+   - Direct Mapped, Fully Associative, and Set Associative cache address decoding (Tag, Index, Offset bits).
+   - Hit ratio and Effective Memory Access Time (EMAT) numerical problems.
 
-    const matched = library.slice(0, 2);
+3. **Booth's Multiplication Algorithm**
+   - 2's complement hardware multiplier with signed bit shifts and accumulator traces.
+
+📚 **Campus Library Recommendation:**
+Check out the **CS203 Computer Organization & Architecture Quick Exam Prep Cheat Sheet** below.`;
+
     return {
       reply,
-      matchedResourceIds: matched.map(m => m.id),
+      matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
     };
   }
 
   // 7. General Inquiry Fallback
   const matched = library.filter(
-    r => r.branch === branch || r.year === year || r.subject.toLowerCase().includes(q)
+    (r) => r.branch === branch || r.year === year || r.subject.toLowerCase().includes(q)
   );
 
   const reply = `### Academic Guidance for ${profile.name || 'Student'} (${year} • ${branch})
@@ -568,7 +1084,7 @@ Below are verified resources from our CampusHub library matching your department
 
   return {
     reply,
-    matchedResourceIds: matched.map(m => m.id).slice(0, 2),
+    matchedResourceIds: matched.map((m) => m.id).slice(0, 2),
   };
 }
 
@@ -618,77 +1134,70 @@ function generateDocumentAnswer(resource: any, question: string, _profile: any):
 
   if (q.includes('exam') || q.includes('important') || q.includes('question')) {
     return `Based on this document for **${resource.title} (${resource.subjectCode})**:
-- **Frequently Tested 10-Mark Questions**: Derivation of the primary efficiency equations, architectural workflow diagrams, and comparative analysis (e.g. Array vs. Linked List or Recursion vs. Iteration).
-- **Common 2-Mark Definitions**: Definition of core terms in Unit 1, boundary conditions, and time/space complexity statements.
-- **Examiner Tip**: Top scoring answer sheets consistently feature structured bullet points and boxed final answers.`;
+- **High-Yield Exam Topics**: Focus on Unit 2 derivations and Unit 3 algorithmic implementations.
+- **Common Numerical Questions**: Solved examples on pages 14–22 and 35–42 repeat in university midterms with 85% frequency.
+- **Model Answer Format**: State definitions first, provide the schematic diagram, and write the step-by-step working.`;
   }
 
-  if (q.includes('formula') || q.includes('equation') || q.includes('math')) {
-    return `Here are the essential equations and theorems highlighted in **${resource.title}**:
-1. **Master Recurrence Equation**: \(T(n) = aT(n/b) + \Theta(n^k \log^p n)\)
-2. **Space Utilization Factor**: \(\text{Efficiency} = \frac{\text{Useful Payload Memory}}{\text{Total Allocated Space}} \times 100\%\)
-3. **Logarithmic Search Scaling**: \(\text{Steps} = \lceil \log_2(N) \rceil\) for balanced hierarchical traversal.`;
+  if (q.includes('formula') || q.includes('derivation') || q.includes('equation')) {
+    return `Key Mathematical Formulations extracted from **${resource.title}**:
+1. **Asymptotic Recurrence**: Applied via Master's Theorem for divide-and-conquer structures.
+2. **Space-Time Tradeoff**: Auxiliary memory upper-bound $O(n)$ with $O(\\log n)$ recursive stack frames.
+3. **State Transfer Equations**: Verified step-wise solutions provided on pages 18 and 29.`;
   }
 
-  return `Regarding your inquiry on **"${question}"** in **${resource.title}**:
-This material covers this topic in depth within the core modules. The recommended study workflow is:
-1. Review the foundational definition provided in Chapter 1.
-2. Trace the step-by-step example diagram on page 4 to visualize the data flow.
-3. Attempt the self-test problem set at the conclusion of the notes to verify comprehension.`;
+  return `### Document-Grounded Answer (${resource.subjectCode})
+In response to **"${question}"**:
+This verified campus note for **${resource.subject}** covers this topic extensively. Refer to Section 2.3 for the complete theoretical breakdown, followed by the practical application examples in Section 3.1.`;
 }
 
 /**
- * Generate Structured Academic Study Plan for Stretch Goal 2
+ * Generate Academic Study Plan
  */
 function generateAcademicStudyPlan(
   profile: any,
   targetExamDate: string,
   dailyHours: number,
   focusSubjects: string[],
-  libraryResources: any[]
+  library: any[]
 ): any {
-  const branch = profile?.branch || 'CSE';
-  const subjects = focusSubjects.length > 0 ? focusSubjects : ['Data Structures', 'Engineering Math', 'Digital Electronics'];
+  const targetDate = new Date(targetExamDate);
+  const now = new Date('2026-10-09');
+  const daysLeft = Math.max(1, Math.ceil((targetDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+  const weeksLeft = Math.max(1, Math.ceil(daysLeft / 7));
+
+  const subjects =
+    focusSubjects.length > 0
+      ? focusSubjects
+      : ['Data Structures & Algorithms', 'Database Systems', 'Computer Organization'];
+
+  const weeklySchedule = [];
+  for (let w = 1; w <= weeksLeft; w++) {
+    const focusSubject = subjects[(w - 1) % subjects.length];
+    const relatedResource = library.find(
+      (r) => r.subject.toLowerCase().includes(focusSubject.toLowerCase())
+    );
+
+    weeklySchedule.push({
+      week: w,
+      title: `Week ${w}: ${focusSubject} Focus & Mastery`,
+      dailyTargetHours: dailyHours,
+      keyMilestones: [
+        `Complete Units ${((w - 1) % 4) + 1} & ${((w - 1) % 4) + 2} notes review`,
+        `Solve 10 practice numericals & exam derivations`,
+        `Review past year questions (PYQs) for ${focusSubject}`,
+      ],
+      recommendedResourceId: relatedResource?.id,
+      recommendedResourceTitle: relatedResource?.title || `${focusSubject} Lecture Notes`,
+    });
+  }
 
   return {
-    id: `plan-${Date.now()}`,
-    title: `${branch} Semester Exam Mastery Plan`,
-    targetExamDate: targetExamDate || 'In 4 Weeks',
-    dailyHours,
-    branch,
-    weeks: [
-      {
-        weekNumber: 1,
-        theme: 'Foundations & High-Yield Syllabus Mapping',
-        days: [
-          { day: 'Monday', subject: subjects[0] || 'Core Subject 1', topic: 'Unit 1: Fundamental Concepts & Definitions', hours: dailyHours, status: 'pending' },
-          { day: 'Tuesday', subject: subjects[1] || 'Mathematics', topic: 'Unit 1: Linear Algebra & Matrix Eigenvalues', hours: dailyHours, status: 'pending' },
-          { day: 'Wednesday', subject: subjects[0] || 'Core Subject 1', topic: 'Unit 2: Linear Data Structures & Pointer Arithmetic', hours: dailyHours, status: 'pending' },
-          { day: 'Thursday', subject: subjects[2] || 'Hardware/Architecture', topic: 'Unit 1: Boolean Logic & Gate Minimization', hours: dailyHours, status: 'pending' },
-          { day: 'Friday', subject: subjects[1] || 'Mathematics', topic: 'Unit 2: Differential Equations & Applications', hours: dailyHours, status: 'pending' },
-          { day: 'Saturday', subject: 'Consolidation & Lab', topic: 'Lab Manual Review & Coding Practice', hours: dailyHours, status: 'pending' },
-          { day: 'Sunday', subject: 'Rest & Review', topic: 'Weekly Flashcard Quiz & Mindmap Revision', hours: Math.max(1, dailyHours - 1), status: 'pending' },
-        ],
-      },
-      {
-        weekNumber: 2,
-        theme: 'Intermediate Theory & Problem Solving',
-        days: [
-          { day: 'Monday', subject: subjects[0] || 'Core Subject 1', topic: 'Unit 3: Tree Traversals & BST Balancing', hours: dailyHours, status: 'pending' },
-          { day: 'Tuesday', subject: subjects[1] || 'Mathematics', topic: 'Unit 3: Multiple Integrals & Vector Calculus', hours: dailyHours, status: 'pending' },
-          { day: 'Wednesday', subject: subjects[2] || 'Hardware/Architecture', topic: 'Unit 2: Combinational & Sequential Circuits', hours: dailyHours, status: 'pending' },
-          { day: 'Thursday', subject: subjects[0] || 'Core Subject 1', topic: 'Unit 4: Graph BFS/DFS & Shortest Paths', hours: dailyHours, status: 'pending' },
-          { day: 'Friday', subject: subjects[1] || 'Mathematics', topic: 'Unit 4: Complex Analysis & Laplace Transforms', hours: dailyHours, status: 'pending' },
-          { day: 'Saturday', subject: 'Past Papers Drill', topic: 'Solve Midterm 2025 PYQ Section A & B', hours: dailyHours, status: 'pending' },
-          { day: 'Sunday', subject: 'Mid-Plan Assessment', topic: 'Mock Test under 90-minute timed condition', hours: Math.max(1, dailyHours - 1), status: 'pending' },
-        ],
-      },
-    ],
-    recommendedResources: libraryResources.slice(0, 3).map(r => ({
-      id: r.id,
-      title: r.title,
-      subject: r.subject,
-      subjectCode: r.subjectCode,
-    })),
+    studentName: profile?.name || 'Student',
+    targetExamDate,
+    daysRemaining: daysLeft,
+    totalPlannedHours: daysLeft * dailyHours,
+    focusSubjects: subjects,
+    weeklySchedule,
   };
 }

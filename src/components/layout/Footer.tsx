@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Footer: React.FC = () => {
   return (
     <footer className="bg-white border-t border-slate-200 mt-auto">
@@ -23,7 +25,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <p className="text-xs text-slate-400">
-            © {new Date().getFullYear()} CampusHub Academic Platform. All verified materials copyrighted by respective college contributors.
+            © {CURRENT_YEAR} CampusHub Academic Platform. All verified materials copyrighted by respective college contributors.
           </p>
         </div>
       </div>

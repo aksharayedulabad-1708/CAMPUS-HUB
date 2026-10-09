@@ -7,15 +7,18 @@ import {
   UploadCloud, 
   ShieldAlert, 
   UserCircle2, 
-  CalendarClock, 
   FileText, 
   Sparkles,
   ChevronRight,
   CalendarCheck,
-  Trophy
+  CalendarClock,
+  Trophy,
+  Building2,
+  DoorOpen
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useResources } from '../../context/ResourceContext';
+import { useVenues } from '../../context/VenueContext';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -32,6 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user } = useAuth();
   const { pendingResources, approvedResources } = useResources();
+  const { pendingBookings } = useVenues();
   const navigate = useNavigate();
 
   const navLinks = [
@@ -46,6 +50,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Academic Library',
       icon: BookMarked,
       badge: `${approvedResources.length} Notes`,
+    },
+    {
+      to: '/venues',
+      label: 'Venue Booking',
+      icon: Building2,
+      badge: 'Smart',
     },
     {
       to: '/ai-assistant',
@@ -77,6 +87,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Admin Moderation',
       icon: ShieldAlert,
       badge: pendingResources.length > 0 ? `${pendingResources.length} Pending` : null,
+      adminOnly: true,
+    },
+    {
+      to: '/admin/venues',
+      label: 'Venue Portal',
+      icon: DoorOpen,
+      badge: pendingBookings.length > 0 ? `${pendingBookings.length} Pending` : null,
       adminOnly: true,
     },
     {

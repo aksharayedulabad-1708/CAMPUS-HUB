@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { AcademicResource, AcademicYear, Branch, ResourceStatus, InAppNotification } from '../types';
 import { INITIAL_RESOURCES, INITIAL_NOTIFICATIONS } from '../data/mockData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -230,7 +230,7 @@ export const ResourceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
-  const getRecommendedResources = (year: AcademicYear, branch: Branch, semester: number) => {
+  const getRecommendedResources = useCallback((year: AcademicYear, branch: Branch, semester: number) => {
     const matched = approvedResources.filter(r => 
       (r.year === year && r.branch === branch && (r.semester === semester || Math.abs(r.semester - semester) <= 1))
     );
@@ -246,13 +246,13 @@ export const ResourceProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
 
     return matched.slice(0, 6);
-  };
+  }, [approvedResources]);
 
-  const getRecentApprovedResources = (limit = 4) => {
+  const getRecentApprovedResources = useCallback((limit = 4) => {
     return [...approvedResources]
       .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
       .slice(0, limit);
-  };
+  }, [approvedResources]);
 
   const getResourceBlobUrl = (resource: AcademicResource): string => {
     if (resource.fileUrl && resource.fileUrl.startsWith('http')) {

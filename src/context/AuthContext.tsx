@@ -243,6 +243,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { success: true };
       }
 
+      if (email.toLowerCase() === 'faculty@campus.edu') {
+        const facultyProfile: StudentProfile = {
+          ...INITIAL_STUDENT_PROFILE,
+          id: 'usr_fac_01',
+          name: 'Dr. Radhakrishnan (Faculty Reviewer)',
+          email: 'faculty@campus.edu',
+          role: 'faculty',
+          year: '4th Year',
+          branch: 'CSE',
+          semester: 8,
+          studentId: 'FAC-CSE-02',
+        };
+        setUser(facultyProfile);
+        setIsAuthenticated(true);
+        setLoading(false);
+        return { success: true };
+      }
+
       if (email.toLowerCase() === 'admin@campus.edu' || email.toLowerCase() === 'moderator@campus.edu') {
         const adminProfile: StudentProfile = {
           ...INITIAL_STUDENT_PROFILE,
@@ -448,6 +466,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(prev => {
       let updatedName = prev.name;
       if (role === 'admin') updatedName = 'Prof. Academic Admin';
+      else if (role === 'faculty') updatedName = 'Dr. Radhakrishnan (Faculty Reviewer)';
       else if (role === 'senior') updatedName = 'Priya Deshmukh (Senior)';
       else updatedName = 'Aarav Sharma';
 

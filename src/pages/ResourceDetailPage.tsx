@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
@@ -67,18 +67,38 @@ export const ResourceDetailPage: React.FC = () => {
 
   const resource = id ? getResourceById(id) : undefined;
 
+  const handleFetchSummary = useCallback(async () => {
+    if (!resource) return;
+    setIsLoadingSummary(true);
+    try {
+      const res = await fetch('/api/ai/summarize-document', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resource }),
+      });
+      const data = await res.json();
+      if (data.success && data.summary) {
+        setDocSummary(data.summary);
+      }
+    } catch (e) {
+      console.warn('Failed to load document summary', e);
+    } finally {
+      setIsLoadingSummary(false);
+    }
+  }, [resource]);
+
   useEffect(() => {
     if (id) {
       incrementViews(id);
     }
-  }, [id]);
+  }, [id, incrementViews]);
 
   // Auto-generate AI summary when switching to AI study mode if not loaded
   useEffect(() => {
     if (viewerMode === 'ai-study' && !docSummary && resource) {
       handleFetchSummary();
     }
-  }, [viewerMode, resource]);
+  }, [viewerMode, docSummary, resource, handleFetchSummary]);
 
   if (!resource) {
     return (
@@ -123,25 +143,6 @@ export const ResourceDetailPage: React.FC = () => {
     rateResource(resource.id, star);
   };
 
-  const handleFetchSummary = async () => {
-    setIsLoadingSummary(true);
-    try {
-      const res = await fetch('/api/ai/summarize-document', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ resource }),
-      });
-      const data = await res.json();
-      if (data.success && data.summary) {
-        setDocSummary(data.summary);
-      }
-    } catch (e) {
-      console.warn('Failed to load document summary', e);
-    } finally {
-      setIsLoadingSummary(false);
-    }
-  };
-
   const handleAskDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!docQuestion.trim() || isLoadingAnswer) return;
@@ -165,7 +166,7 @@ export const ResourceDetailPage: React.FC = () => {
       if (data.success && data.answer) {
         setDocChatHistory(prev => [...prev, { sender: 'ai', text: data.answer }]);
       }
-    } catch (err: any) {
+    } catch {
       setDocChatHistory(prev => [
         ...prev,
         { sender: 'ai', text: 'Could not fetch response from document assistant. Please verify your connection.' },

@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'senior' | 'admin';
+export type UserRole = 'student' | 'senior' | 'faculty' | 'admin';
 
 export type AcademicYear = '1st Year' | '2nd Year' | '3rd Year' | '4th Year';
 
@@ -110,4 +110,72 @@ export interface InAppNotification {
   read: boolean;
   type: 'approval' | 'rejection' | 'new_resource' | 'announcement';
   linkUrl?: string;
+}
+
+// ==========================================
+// Venue Booking Types & Interfaces
+// ==========================================
+
+export type VenueType = 
+  | 'Classroom'
+  | 'Seminar Hall'
+  | 'Conference Room'
+  | 'Meeting Room'
+  | 'Laboratory';
+
+export type BookingStatus = 
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled';
+
+export interface Venue {
+  id: string;
+  name: string;
+  venueType: VenueType;
+  building: string;
+  roomNumber: string;
+  capacity: number;
+  facilities: string[];
+  description: string;
+  isActive: boolean;
+  permittedStartTime: string; // e.g. "08:00"
+  permittedEndTime: string;   // e.g. "20:00"
+  imageUrl?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface VenueBooking {
+  id: string;
+  venueId: string;
+  venueName: string;
+  venueRoom: string;
+  venueBuilding: string;
+  bookedBy: string; // user id
+  bookerName: string;
+  bookerEmail: string;
+  bookerRole: UserRole;
+  purpose: string;
+  attendeeCount: number;
+  bookingDate: string; // YYYY-MM-DD
+  startTime: string;   // HH:MM (e.g. "10:00")
+  endTime: string;     // HH:MM (e.g. "12:00")
+  status: BookingStatus;
+  reviewedBy?: string;
+  reviewerName?: string;
+  rejectionReason?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface BookingRequestInput {
+  venueId: string;
+  bookingDate: string;
+  startTime: string;
+  endTime: string;
+  attendeeCount: number;
+  purpose: string;
+  notes?: string;
 }

@@ -190,6 +190,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {user.role === 'senior' && <span className="text-[10px] bg-amber-600 text-white px-1.5 py-0.5 rounded">Active</span>}
                       </button>
                       <button
+                        onClick={() => handleRoleSelect('faculty')}
+                        className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between hover:bg-slate-50 ${
+                          user.role === 'faculty' ? 'text-indigo-700 bg-indigo-50/50 font-bold' : 'text-slate-700'
+                        }`}
+                      >
+                        <span>Faculty Reviewer</span>
+                        {user.role === 'faculty' && <span className="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded">Active</span>}
+                      </button>
+                      <button
                         onClick={() => handleRoleSelect('admin')}
                         className={`w-full text-left px-3.5 py-2 text-xs font-medium flex items-center justify-between hover:bg-slate-50 ${
                           user.role === 'admin' ? 'text-rose-700 bg-rose-50/50 font-bold' : 'text-slate-700'

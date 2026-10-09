@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node scripts/verify-all-workflows.mjs && node scripts/verify-ai-assistant.mjs && node scripts/verify-venue-booking.mjs",
+    "test:workflows": "node scripts/verify-all-workflows.mjs",
+    "test:ai": "node scripts/verify-ai-assistant.mjs",
+    "test:venues": "node scripts/verify-venue-booking.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
