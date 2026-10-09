@@ -193,6 +193,38 @@ export type CampusLocationType =
   | 'parking' 
   | 'gate';
 
+export type ModelGeometryType = 
+  | 'box' 
+  | 'quadrangle_courtyard' 
+  | 'tower' 
+  | 'curved_auditorium' 
+  | 'sports_field' 
+  | 'sports_court' 
+  | 'arch_gate' 
+  | 'parking_lot' 
+  | 'bus_terminal';
+
+export type DataVerificationStatus = 'verified' | 'approximate' | 'pending_verification';
+
+export type CameraPerspectiveMode = 'isometric' | 'birds_eye' | 'ground' | 'step_guided';
+
+export interface Position3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface Building3DModel {
+  modelType: ModelGeometryType;
+  dimensions: { width: number; height: number; depth: number };
+  stories: number;
+  wallColor: string;
+  roofColor: string;
+  accentColor?: string;
+  roofType?: 'flat' | 'curved' | 'hipped' | 'quad_open';
+  rotationY?: number;
+}
+
 export interface CampusEntrance {
   id: string;
   name: string;
@@ -200,6 +232,7 @@ export interface CampusEntrance {
   isAccessible?: boolean;
   isPrimary?: boolean;
   description?: string;
+  coordinates3D?: Position3D;
 }
 
 export interface CampusLocation {
@@ -211,6 +244,9 @@ export interface CampusLocation {
   libraryInfo?: string;
   majorFacilities?: string[];
   coordinates: { x: number; y: number };
+  coordinates3D?: Position3D;
+  model3D?: Building3DModel;
+  verificationStatus?: DataVerificationStatus;
   entrances: CampusEntrance[];
   colorTheme?: string;
   blockCode?: string;
@@ -228,7 +264,9 @@ export interface PathJunction {
   id: string;
   name: string;
   coordinates: { x: number; y: number };
+  coordinates3D?: Position3D;
   landmark?: string;
+  verificationStatus?: DataVerificationStatus;
 }
 
 export interface WalkingPathEdge {
@@ -249,6 +287,7 @@ export interface RouteStep {
   toJunctionId: string;
   actionType: 'start' | 'straight' | 'turn_left' | 'turn_right' | 'arrive';
   landmark?: string;
+  coordinate3D?: Position3D;
 }
 
 export interface CampusRouteResult {
@@ -261,6 +300,7 @@ export interface CampusRouteResult {
   estimatedMinutes: number;
   pathNodeIds: string[];
   pathCoordinates: Array<{ x: number; y: number }>;
+  pathCoordinates3D?: Position3D[];
   steps: RouteStep[];
   isDemonstrationData: boolean;
   errorMessage?: string;

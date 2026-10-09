@@ -10,10 +10,11 @@ import {
   PATH_JUNCTIONS, 
   WALKING_PATH_EDGES, 
   AVERAGE_WALKING_SPEED_MPS,
-  IS_DEMONSTRATION_DATA,
+  IS_DEMONSTRATION_DATA, 
   getLocationById, 
   getJunctionById 
 } from '../data/campusMapData.ts';
+import { to3DCoordinates } from '../data/campus3DData.ts';
 import type { CampusRouteResult, RouteStep } from '../types';
 
 interface AdjacencyEdge {
@@ -105,6 +106,7 @@ export function findCampusRoute(
       estimatedMinutes: 0,
       pathNodeIds: [],
       pathCoordinates: [],
+      pathCoordinates3D: [],
       steps: [],
       isDemonstrationData: IS_DEMONSTRATION_DATA,
       errorMessage: 'Invalid location selection: Start or Destination was not found in campus database.',
@@ -113,6 +115,7 @@ export function findCampusRoute(
 
   // Handle same starting and ending location
   if (startLocationId === destinationLocationId) {
+    const coords3D = to3DCoordinates(startLoc.coordinates.x, startLoc.coordinates.y, 0.7);
     return {
       success: true,
       startLocationId,
@@ -123,6 +126,7 @@ export function findCampusRoute(
       estimatedMinutes: 0,
       pathNodeIds: [startLoc.entrances[0]?.junctionId || ''],
       pathCoordinates: [startLoc.coordinates],
+      pathCoordinates3D: [coords3D],
       steps: [
         {
           stepNumber: 1,
@@ -132,6 +136,7 @@ export function findCampusRoute(
           toJunctionId: startLoc.entrances[0]?.junctionId || '',
           actionType: 'arrive',
           landmark: startLoc.name,
+          coordinate3D: coords3D,
         },
       ],
       isDemonstrationData: IS_DEMONSTRATION_DATA,
@@ -160,6 +165,7 @@ export function findCampusRoute(
       estimatedMinutes: 0,
       pathNodeIds: [],
       pathCoordinates: [],
+      pathCoordinates3D: [],
       steps: [],
       isDemonstrationData: IS_DEMONSTRATION_DATA,
       errorMessage: 'Campus path data is incomplete: Missing verified entrance points for this building.',
@@ -231,6 +237,7 @@ export function findCampusRoute(
       estimatedMinutes: 0,
       pathNodeIds: [],
       pathCoordinates: [],
+      pathCoordinates3D: [],
       steps: [],
       isDemonstrationData: IS_DEMONSTRATION_DATA,
       errorMessage: `Campus path data is incomplete: No verified walking path connects ${startLoc.name} and ${destLoc.name} yet. Additional pedestrian walkway segments need to be mapped.`,
@@ -257,6 +264,11 @@ export function findCampusRoute(
     return junc ? junc.coordinates : { x: 0, y: 0 };
   });
 
+  const pathCoordinates3D = pathNodeIds.map((nodeId) => {
+    const junc = getJunctionById(nodeId);
+    return junc ? to3DCoordinates(junc.coordinates.x, junc.coordinates.y, 0.7) : { x: 0, y: 0.7, z: 0 };
+  });
+
   // Calculate estimated walk time (minimum 1 minute)
   const estimatedMinutes = Math.max(1, Math.round(totalDistance / (AVERAGE_WALKING_SPEED_MPS * 60)));
 
@@ -274,6 +286,7 @@ export function findCampusRoute(
     toJunctionId: pathNodeIds[0],
     actionType: 'start',
     landmark: startLoc.name,
+    coordinate3D: firstJunc ? to3DCoordinates(firstJunc.coordinates.x, firstJunc.coordinates.y, 0.7) : undefined,
   });
 
   // Intermediate walking segments
@@ -308,10 +321,12 @@ export function findCampusRoute(
       toJunctionId: vId,
       actionType,
       landmark: vJunc.landmark || vJunc.name,
+      coordinate3D: to3DCoordinates(vJunc.coordinates.x, vJunc.coordinates.y, 0.7),
     });
   }
 
   // Final step: Arrival at destination
+  const destJunc = getJunctionById(destJunctionId);
   steps.push({
     stepNumber: steps.length + 1,
     instruction: `Arrive at your destination: ${destLoc.name} via ${destEnt.name}. ${destLoc.departments[0] ? `(${destLoc.departments[0]})` : ''}`,
@@ -320,6 +335,7 @@ export function findCampusRoute(
     toJunctionId: destJunctionId,
     actionType: 'arrive',
     landmark: destLoc.name,
+    coordinate3D: destJunc ? to3DCoordinates(destJunc.coordinates.x, destJunc.coordinates.y, 0.7) : undefined,
   });
 
   return {
@@ -332,6 +348,7 @@ export function findCampusRoute(
     estimatedMinutes,
     pathNodeIds,
     pathCoordinates,
+    pathCoordinates3D,
     steps,
     isDemonstrationData: IS_DEMONSTRATION_DATA,
   };

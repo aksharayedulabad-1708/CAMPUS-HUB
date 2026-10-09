@@ -6,10 +6,10 @@
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-1.5_Flash-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Test Suite](https://img.shields.io/badge/Tests-183%2F183%20Passed-brightgreen)](scripts/)
+[![Test Suite](https://img.shields.io/badge/Tests-315%2F315%20Passed-brightgreen)](scripts/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**CampusHub** is an all-in-one academic operating system for universities. It unifies peer-verified academic resource sharing, AI-assisted curriculum guidance, automated semester study timetable planning, collegiate club event management, and smart campus venue reservations with concurrency-protected conflict prevention.
+**CampusHub** is an all-in-one academic operating system for universities. It unifies peer-verified academic resource sharing, AI-assisted curriculum guidance, automated semester study timetable planning, collegiate club event management, smart campus venue reservations with concurrency-protected conflict prevention, and an interactive 3D WebGL Campus Navigator for Anurag University.
 
 ---
 
@@ -22,7 +22,7 @@
   - [4. AI Study Planner](#4-ai-study-planner)
   - [5. Collegiate Clubs & Events](#5-collegiate-clubs--events)
   - [6. Senior & Admin Moderation](#6-senior--admin-moderation)
-  - [7. Anurag University Campus Navigator](#7-anurag-university-campus-navigator)
+  - [7. 3D Anurag University Campus Navigator](#7-3d-anurag-university-campus-navigator)
 - [System Architecture](#-system-architecture)
 - [Database Schema & Constraints](#-database-schema--constraints)
 - [Security & Zero-Leak Architecture](#-security--zero-leak-architecture)
@@ -79,13 +79,30 @@
 - **Submission Workflow**: Student uploads enter a secure `pending` queue.
 - **Peer Moderation**: 4th Year Seniors and College Admins review uploads, inspect file integrity, and approve or reject submissions with actionable feedback.
 
-### 7. Anurag University Campus Navigator
-- **Spatial Landmark Coverage**: Mapped across 15 campus locations derived from the aerial photograph (Blocks A through I, APJ Auditorium, Main Gate, Parking, Bus Terminal, Football & Volleyball Courts).
+### 7. 3D Anurag University Campus Navigator
+- **WebGL 3D Interactive Campus Canvas**: Built with Three.js (`three` + `OrbitControls`), rendering realistic conceptual 3D building models matching the campus aerial photo layout at 60 FPS.
+- **Spatial Landmark Coverage (15 Locations)**: Mapped across all 15 blocks and facilities:
+  * **A Block**: 4-story administrative & engineering quadrangle surrounding an open courtyard with red roof borders and grand entrance portico.
+  * **B Block**: 3-story wing housing the 24/7 Campus Health Centre (Ground Floor) with emergency ambulance bay.
+  * **C Block**: Oldest academic wing with CSE & IT departments and specialized IT library.
+  * **D Block**: 300+ seat University Convention Centre and smart lecture halls.
+  * **E Block**: 3-floor Central University Library (30,000 sq.ft., 550+ reading capacity, digital section) and multi-cuisine Food Court.
+  * **F Block**: School of Pharmacy and Agricultural Sciences with chemistry research labs.
+  * **G Block**: School of Business Management (MBA/BBA) & 1st-Year Freshman Academy.
+  * **H Block**: High-rise academic tower (tallest tower on campus, 7 stories, panoramic rooftop).
+  * **I Block**: Innovation & Incubation Complex with makerspaces and start-up pods.
+  * **APJ Auditorium**: Dr. A.P.J. Abdul Kalam Memorial Auditorium with curved theatrical barrel roof.
+  * **Main Gate**: Campus entry portal with stone pylons, security checkpoint, and turnstiles.
+  * **Parking**: Paved asphalt vehicle parking with canopy shelter bays.
+  * **Bus Parking**: University transit fleet staging terminal with passenger waiting shelters.
+  * **Football Court**: Full-size green turf field with boundary markings and goalposts.
+  * **Volleyball Court**: Outdoor clay/sand sports court with center net and boundary lines.
 - **Dijkstra's Pathfinding Engine**: Calculates the optimal walking path along 28 verified pedestrian junctions and 32 walkway edges. Never cuts straight lines through buildings or lawns.
-- **Turn-by-Turn Walking Directions**: Generates step-by-step instructions with directional cues (departure, straight, left, right, arrival) and landmark references.
-- **Interactive SVG Vector Map**: Mobile-responsive, zoomable, and pannable map canvas with building footprints, sports grounds, road networks, and animated walking path polylines.
-- **Academic & Library Directory**: Displays department and library metadata for all blocks (e.g. Block E's 3-floor Central Library with 550+ seating; Block C's CSE Department & IT Library; Block B's Health Centre).
-- **Demonstration Mode Architecture**: Isolated in `src/data/campusMapData.ts` with explicit calibration disclaimers and multi-entrance routing support.
+- **3D Walking Route Ribbon & Animated Flow**: Highlights active routes with a 3D glowing path ribbon, waypoint junction discs, emerald start beacon, ruby destination beacon, and animated pulse indicators.
+- **Step-by-Step Guided Navigation Mode**: Flight controller that smoothly flies the 3D camera to track and frame each step waypoint along the journey.
+- **Camera Perspectives**: Instant switches between 3D Overview Isometric, Bird's-Eye Top-Down, Ground-Level Pedestrian Eye-Level, and Focus on Selected Building.
+- **View Mode Toggle**: Allows visitors to toggle between the 3D Realistic Three.js Canvas and the 2D Architectural Schematic Diagram.
+- **Data-Driven Architecture & Calibration Disclaimer**: Isolated in `src/data/campus3DData.ts` and `src/data/campusMapData.ts` with explicit verification flags (`verified`, `approximate`, `pending_verification`).
 
 ---
 
@@ -255,9 +272,13 @@ npm run test:venues
 # Gemini API ping, key masking, contextual recommendations, doc summarizer
 npm run test:ai
 
-# 4. Anurag University Campus Navigator Suite (88 assertions)
+# 4. Anurag University 2D Campus Navigator Suite (88 assertions)
 # Graph integrity, Dijkstra shortest paths, turn-by-turn steps, multi-entrances
 npm run test:navigator
+
+# 5. 3D Anurag University Campus Navigator Suite (132 assertions)
+# Three.js 3D models, camera presets, 3D path coordinates, flight guidance
+npm run test:navigator-3d
 
 # Run code linter
 npm run lint

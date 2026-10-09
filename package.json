@@ -8,18 +8,21 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node scripts/verify-all-workflows.mjs && node scripts/verify-ai-assistant.mjs && node scripts/verify-venue-booking.mjs && node scripts/verify-campus-navigator.mjs",
+    "test": "node scripts/verify-all-workflows.mjs && node scripts/verify-ai-assistant.mjs && node scripts/verify-venue-booking.mjs && node scripts/verify-campus-navigator.mjs && node scripts/verify-campus-navigator-3d.mjs",
     "test:workflows": "node scripts/verify-all-workflows.mjs",
     "test:ai": "node scripts/verify-ai-assistant.mjs",
     "test:venues": "node scripts/verify-venue-booking.mjs",
-    "test:navigator": "node scripts/verify-campus-navigator.mjs"
+    "test:navigator": "node scripts/verify-campus-navigator.mjs",
+    "test:navigator-3d": "node scripts/verify-campus-navigator-3d.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
+    "@types/three": "^0.186.0",
     "lucide-react": "^1.53.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "three": "^0.186.1"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
