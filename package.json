@@ -8,10 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node scripts/verify-all-workflows.mjs && node scripts/verify-ai-assistant.mjs && node scripts/verify-venue-booking.mjs",
+    "test": "node scripts/verify-all-workflows.mjs && node scripts/verify-ai-assistant.mjs && node scripts/verify-venue-booking.mjs && node scripts/verify-campus-navigator.mjs",
     "test:workflows": "node scripts/verify-all-workflows.mjs",
     "test:ai": "node scripts/verify-ai-assistant.mjs",
-    "test:venues": "node scripts/verify-venue-booking.mjs"
+    "test:venues": "node scripts/verify-venue-booking.mjs",
+    "test:navigator": "node scripts/verify-campus-navigator.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

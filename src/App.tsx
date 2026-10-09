@@ -15,6 +15,7 @@ import { SubmitResourcePage } from './pages/SubmitResourcePage';
 import { AdminModerationPage } from './pages/AdminModerationPage';
 import { VenueBookingPage } from './pages/VenueBookingPage';
 import { AdminVenueManagementPage } from './pages/AdminVenueManagementPage';
+import { CampusNavigatorPage } from './pages/CampusNavigatorPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
@@ -37,6 +38,7 @@ export function App() {
                 <Route path="/study-planner" element={<StudyPlannerPage />} />
                 <Route path="/events" element={<ClubsEventsPage />} />
                 <Route path="/venues" element={<VenueBookingPage />} />
+                <Route path="/navigator" element={<CampusNavigatorPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/submit" element={<SubmitResourcePage />} />
                 <Route 

@@ -13,7 +13,8 @@ import {
   ChevronRight, 
   CalendarCheck, 
   Trophy,
-  Building2
+  Building2,
+  Compass
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useResources } from '../context/ResourceContext';
@@ -193,7 +194,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = () => {
       </div>
 
       {/* 2. Quick Access Semester Document & Tools Links */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
         <Link
           to="/library?category=Syllabus"
           className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-violet-300 shadow-subtle hover:shadow-elevated transition-all flex items-center justify-between group"
@@ -285,6 +286,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = () => {
             <div>
               <h4 className="text-xs font-bold text-navy-900">Venue Booking</h4>
               <p className="text-[11px] text-slate-500">Halls, labs & spaces</p>
+            </div>
+          </div>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-violet-600 transition-all" />
+        </Link>
+
+        <Link
+          to="/navigator"
+          className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-violet-300 shadow-subtle hover:shadow-elevated transition-all flex items-center justify-between group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-cyan-50 text-cyan-600 group-hover:scale-105 transition-transform">
+              <Compass className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-navy-900">Campus Navigator</h4>
+              <p className="text-[11px] text-slate-500">Walking map & blocks</p>
             </div>
           </div>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-violet-600 transition-all" />

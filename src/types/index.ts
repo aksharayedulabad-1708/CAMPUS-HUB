@@ -179,3 +179,90 @@ export interface BookingRequestInput {
   purpose: string;
   notes?: string;
 }
+
+// ==========================================
+// Campus Navigator Types & Interfaces
+// ==========================================
+
+export type CampusLocationType = 
+  | 'building' 
+  | 'sports' 
+  | 'transit' 
+  | 'auditorium' 
+  | 'facility' 
+  | 'parking' 
+  | 'gate';
+
+export interface CampusEntrance {
+  id: string;
+  name: string;
+  junctionId: string;
+  isAccessible?: boolean;
+  isPrimary?: boolean;
+  description?: string;
+}
+
+export interface CampusLocation {
+  id: string;
+  name: string;
+  fullName: string;
+  type: CampusLocationType;
+  departments: string[];
+  libraryInfo?: string;
+  majorFacilities?: string[];
+  coordinates: { x: number; y: number };
+  entrances: CampusEntrance[];
+  colorTheme?: string;
+  blockCode?: string;
+  shape?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    rx?: number;
+    rotation?: number;
+  };
+}
+
+export interface PathJunction {
+  id: string;
+  name: string;
+  coordinates: { x: number; y: number };
+  landmark?: string;
+}
+
+export interface WalkingPathEdge {
+  id: string;
+  fromNode: string;
+  toNode: string;
+  distanceMeters: number;
+  description: string;
+  isAccessible: boolean;
+  isVerified: boolean;
+}
+
+export interface RouteStep {
+  stepNumber: number;
+  instruction: string;
+  distanceMeters: number;
+  fromJunctionId: string;
+  toJunctionId: string;
+  actionType: 'start' | 'straight' | 'turn_left' | 'turn_right' | 'arrive';
+  landmark?: string;
+}
+
+export interface CampusRouteResult {
+  success: boolean;
+  startLocationId: string;
+  destinationLocationId: string;
+  startEntranceId: string;
+  destinationEntranceId: string;
+  totalDistanceMeters: number;
+  estimatedMinutes: number;
+  pathNodeIds: string[];
+  pathCoordinates: Array<{ x: number; y: number }>;
+  steps: RouteStep[];
+  isDemonstrationData: boolean;
+  errorMessage?: string;
+}
+

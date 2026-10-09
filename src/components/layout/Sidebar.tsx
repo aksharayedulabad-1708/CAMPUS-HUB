@@ -14,7 +14,8 @@ import {
   CalendarClock,
   Trophy,
   Building2,
-  DoorOpen
+  DoorOpen,
+  Compass
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useResources } from '../../context/ResourceContext';
@@ -50,6 +51,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Academic Library',
       icon: BookMarked,
       badge: `${approvedResources.length} Notes`,
+    },
+    {
+      to: '/navigator',
+      label: 'Campus Navigator',
+      icon: Compass,
+      badge: 'Map',
     },
     {
       to: '/venues',

@@ -6,7 +6,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-1.5_Flash-8E75B2?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Test Suite](https://img.shields.io/badge/Tests-95%2F95%20Passed-brightgreen)](scripts/)
+[![Test Suite](https://img.shields.io/badge/Tests-183%2F183%20Passed-brightgreen)](scripts/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **CampusHub** is an all-in-one academic operating system for universities. It unifies peer-verified academic resource sharing, AI-assisted curriculum guidance, automated semester study timetable planning, collegiate club event management, and smart campus venue reservations with concurrency-protected conflict prevention.
@@ -22,6 +22,7 @@
   - [4. AI Study Planner](#4-ai-study-planner)
   - [5. Collegiate Clubs & Events](#5-collegiate-clubs--events)
   - [6. Senior & Admin Moderation](#6-senior--admin-moderation)
+  - [7. Anurag University Campus Navigator](#7-anurag-university-campus-navigator)
 - [System Architecture](#-system-architecture)
 - [Database Schema & Constraints](#-database-schema--constraints)
 - [Security & Zero-Leak Architecture](#-security--zero-leak-architecture)
@@ -77,6 +78,14 @@
 ### 6. Senior & Admin Moderation
 - **Submission Workflow**: Student uploads enter a secure `pending` queue.
 - **Peer Moderation**: 4th Year Seniors and College Admins review uploads, inspect file integrity, and approve or reject submissions with actionable feedback.
+
+### 7. Anurag University Campus Navigator
+- **Spatial Landmark Coverage**: Mapped across 15 campus locations derived from the aerial photograph (Blocks A through I, APJ Auditorium, Main Gate, Parking, Bus Terminal, Football & Volleyball Courts).
+- **Dijkstra's Pathfinding Engine**: Calculates the optimal walking path along 28 verified pedestrian junctions and 32 walkway edges. Never cuts straight lines through buildings or lawns.
+- **Turn-by-Turn Walking Directions**: Generates step-by-step instructions with directional cues (departure, straight, left, right, arrival) and landmark references.
+- **Interactive SVG Vector Map**: Mobile-responsive, zoomable, and pannable map canvas with building footprints, sports grounds, road networks, and animated walking path polylines.
+- **Academic & Library Directory**: Displays department and library metadata for all blocks (e.g. Block E's 3-floor Central Library with 550+ seating; Block C's CSE Department & IT Library; Block B's Health Centre).
+- **Demonstration Mode Architecture**: Isolated in `src/data/campusMapData.ts` with explicit calibration disclaimers and multi-entrance routing support.
 
 ---
 
@@ -246,6 +255,10 @@ npm run test:venues
 # Gemini API ping, key masking, contextual recommendations, doc summarizer
 npm run test:ai
 
+# 4. Anurag University Campus Navigator Suite (88 assertions)
+# Graph integrity, Dijkstra shortest paths, turn-by-turn steps, multi-entrances
+npm run test:navigator
+
 # Run code linter
 npm run lint
 
@@ -323,6 +336,7 @@ campushub/
 ├── vite.config.ts                # Vite config with backend API middleware
 ├── scripts/                      # Automated verification test suites
 │   ├── verify-all-workflows.mjs  # Master E2E workflow suite (40 tests)
+│   ├── verify-campus-navigator.mjs# Campus Navigator spatial suite (88 tests)
 │   ├── verify-venue-booking.mjs  # Smart venue booking suite (31 tests)
 │   └── verify-ai-assistant.mjs   # AI assistant & recommendation suite (24 tests)
 ├── server/                       # Backend API service middleware
@@ -339,6 +353,7 @@ campushub/
 │   │   ├── ResourceContext.tsx   # Library catalog & moderation state
 │   │   └── VenueContext.tsx      # Venue directory & booking lifecycle
 │   ├── data/
+│   │   ├── campusMapData.ts      # Anurag University map graph & locations
 │   │   └── mockData.ts           # Academic resources, clubs, venues seed data
 │   ├── lib/
 │   │   └── supabase.ts           # Supabase client & connection status
@@ -348,6 +363,7 @@ campushub/
 │   │   ├── LibraryPage.tsx       # Resource search & parametric filters
 │   │   ├── ResourceDetailPage.tsx# PDF viewer & AI document study tool
 │   │   ├── AiAssistantPage.tsx   # Conversational AI advisor & PDF previews
+│   │   ├── CampusNavigatorPage.tsx# Interactive campus walking guide & map
 │   │   ├── StudyPlannerPage.tsx  # Dynamic semester routine generator
 │   │   ├── ClubsEventsPage.tsx   # Collegiate chapters & hackathon RSVP
 │   │   ├── VenueBookingPage.tsx  # Venue directory & booking portal
@@ -358,6 +374,7 @@ campushub/
 │   │   └── RegisterPage.tsx      # New student onboarding
 │   ├── types/                    # TypeScript interfaces & domain models
 │   └── utils/
+│       ├── campusRouter.ts       # Dijkstra shortest path & turn guidance
 │       └── pdfGenerator.ts       # Client-side academic PDF generator
 └── supabase/
     ├── schema.sql                # Complete PostgreSQL database schema
