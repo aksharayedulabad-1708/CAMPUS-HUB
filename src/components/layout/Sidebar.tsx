@@ -143,26 +143,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   to={item.to}
                   onClick={() => onClose()}
                   className={({ isActive }) => `
-                    flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors group
+                    flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all group
                     ${isActive 
-                      ? 'bg-violet-600 text-white shadow-sm shadow-violet-500/25' 
-                      : 'text-slate-600 hover:text-navy-900 hover:bg-slate-100/80'}
+                      ? 'bg-navy-900 text-white shadow-subtle ring-1 ring-navy-800' 
+                      : 'text-slate-600 hover:text-navy-950 hover:bg-slate-100/90'}
                   `}
                 >
                   {({ isActive }) => (
                     <>
                       <div className="flex items-center gap-3">
                         <item.icon className={`w-4 h-4 transition-colors ${
-                          isActive ? 'text-white' : item.highlight ? 'text-violet-600' : 'text-slate-400 group-hover:text-navy-900'
+                          isActive ? 'text-teal-400' : item.highlight ? 'text-teal-600' : 'text-slate-400 group-hover:text-navy-900'
                         }`} />
                         <span>{item.label}</span>
                       </div>
                       {item.badge && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                           isActive 
-                            ? 'bg-white/20 text-white' 
+                            ? 'bg-white/15 text-teal-300' 
                             : item.badge.includes('Pending')
-                            ? 'bg-rose-100 text-rose-700'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200/60'
+                            : item.badge === 'Smart' || item.badge === 'Map'
+                            ? 'bg-teal-50 text-teal-700 border border-teal-200/60'
                             : 'bg-slate-100 text-slate-600'
                         }`}>
                           {item.badge}
@@ -185,10 +187,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClose();
                 onOpenTimetable();
               }}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-xl transition-colors text-left"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-600 hover:text-navy-950 hover:bg-slate-100 rounded-xl transition-colors text-left"
             >
               <div className="flex items-center gap-3">
-                <CalendarClock className="w-4 h-4 text-violet-600" />
+                <CalendarClock className="w-4 h-4 text-teal-600" />
                 <span>Class Timetable</span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-300" />
@@ -198,10 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClose();
                 onOpenSyllabus();
               }}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-xl transition-colors text-left"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-600 hover:text-navy-950 hover:bg-slate-100 rounded-xl transition-colors text-left"
             >
               <div className="flex items-center gap-3">
-                <FileText className="w-4 h-4 text-emerald-600" />
+                <FileText className="w-4 h-4 text-navy-700" />
                 <span>Branch Syllabus</span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-300" />
@@ -209,15 +211,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* AI Guidance Callout Card */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-violet-900 via-navy-900 to-navy-950 text-white shadow-elevated relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-20 h-20 bg-violet-500/20 rounded-full blur-xl pointer-events-none"></div>
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-navy-900 via-navy-950 to-navy-900 text-white shadow-elevated border border-navy-800/80 relative overflow-hidden">
+            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-20 h-20 bg-teal-500/15 rounded-full blur-xl pointer-events-none"></div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="p-1 rounded-lg bg-violet-600/50">
-                <Sparkles className="w-3.5 h-3.5 text-violet-200" />
+              <span className="p-1 rounded-lg bg-teal-500/20 text-teal-300">
+                <Sparkles className="w-3.5 h-3.5" />
               </span>
-              <span className="text-xs font-bold text-violet-200">Study Assistant</span>
+              <span className="text-xs font-bold text-teal-300">AU Study Assistant</span>
             </div>
-            <p className="text-xs text-slate-200 leading-snug mb-3">
+            <p className="text-xs text-slate-300 leading-snug mb-3">
               Ask DSA roadmaps, exam prep tips, or get subject clarifications tailored to {user.year} {user.branch}.
             </p>
             <button
@@ -225,17 +227,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClose();
                 navigate('/ai-assistant');
               }}
-              className="w-full py-1.5 px-3 bg-white text-navy-950 rounded-xl text-xs font-bold hover:bg-violet-50 transition-colors shadow-sm flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 px-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-subtle flex items-center justify-center gap-1.5"
             >
               <span>Ask Assistant</span>
-              <ChevronRight className="w-3 h-3 text-violet-600" />
+              <ChevronRight className="w-3.5 h-3.5 text-white/80" />
             </button>
           </div>
 
         </div>
 
         {/* User Card at bottom of sidebar */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50">
+        <div className="p-3.5 border-t border-slate-200/80 bg-slate-50/70">
           <div className="flex items-center gap-3">
             <img 
               src={user.avatarUrl} 

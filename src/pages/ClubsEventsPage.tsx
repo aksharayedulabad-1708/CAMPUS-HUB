@@ -83,11 +83,11 @@ export const ClubsEventsPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-900 via-violet-900 to-navy-900 rounded-3xl p-6 sm:p-8 text-white shadow-elevated flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* 1. Header Banner */}
+      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-elevated border border-navy-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-violet-500/20 text-violet-200 rounded-full text-xs font-bold border border-violet-400/20">
-            <Trophy className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-500/15 text-teal-300 rounded-full text-xs font-bold border border-teal-500/30">
+            <Trophy className="w-3.5 h-3.5 text-teal-400" />
             <span>Campus Co-Curricular Hub</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -99,12 +99,12 @@ export const ClubsEventsPage: React.FC = () => {
         </div>
 
         {/* Tab switch pills */}
-        <div className="bg-white/10 p-1.5 rounded-2xl flex items-center gap-1 backdrop-blur-md shrink-0">
+        <div className="bg-white/10 p-1.5 rounded-2xl flex items-center gap-1 backdrop-blur-md shrink-0 border border-white/10">
           <button
             onClick={() => setActiveTab('events')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'events'
-                ? 'bg-white text-navy-900 shadow-md'
+                ? 'bg-white text-navy-950 shadow-subtle'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -114,7 +114,7 @@ export const ClubsEventsPage: React.FC = () => {
             onClick={() => setActiveTab('clubs')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
               activeTab === 'clubs'
-                ? 'bg-white text-navy-900 shadow-md'
+                ? 'bg-white text-navy-950 shadow-subtle'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -123,8 +123,8 @@ export const ClubsEventsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Search & Category Filter Controls */}
-      <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-subtle space-y-4">
+      {/* 2. Search & Category Filter Controls */}
+      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
           <div className="relative w-full sm:max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -133,7 +133,7 @@ export const ClubsEventsPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={activeTab === 'events' ? 'Search hackathons, workshops, exams...' : 'Search clubs, topics (e.g. ACM, AI, IoT)...'}
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-violet-500 focus:bg-white"
+              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 focus:bg-white focus:ring-1 focus:ring-teal-500 font-medium text-navy-900"
             />
           </div>
 
@@ -145,7 +145,7 @@ export const ClubsEventsPage: React.FC = () => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     selectedCategory === cat
-                      ? 'bg-violet-600 text-white shadow-2xs'
+                      ? 'bg-navy-950 text-white shadow-subtle'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -157,17 +157,17 @@ export const ClubsEventsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Events View */}
+      {/* 3. Events View */}
       {activeTab === 'events' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredEvents.map((evt) => (
             <div
               key={evt.id}
-              className="bg-white rounded-3xl border border-slate-200 hover:border-violet-300 p-6 shadow-subtle hover:shadow-elevated transition-all flex flex-col justify-between space-y-4"
+              className="bg-white rounded-3xl border border-slate-200/80 hover:border-teal-300 p-6 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200/60 text-teal-800">
                     {evt.category}
                   </span>
                   <span className="text-[11px] font-semibold text-slate-500">
@@ -175,7 +175,7 @@ export const ClubsEventsPage: React.FC = () => {
                   </span>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-bold text-navy-900 leading-snug">
+                <h3 className="text-base sm:text-lg font-extrabold text-navy-900 leading-snug">
                   {evt.title}
                 </h3>
 
@@ -184,31 +184,31 @@ export const ClubsEventsPage: React.FC = () => {
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs text-slate-600">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                  <div className="flex items-center gap-1.5 font-medium">
+                    <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     <span>{evt.date}</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                  <div className="flex items-center gap-1.5 font-medium">
+                    <Clock className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     <span>{evt.time}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 col-span-2">
-                    <MapPin className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                  <div className="flex items-center gap-1.5 col-span-2 font-medium">
+                    <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                     <span className="truncate">{evt.location}</span>
                   </div>
                 </div>
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                <span className="text-xs text-slate-500 font-medium">
+                <span className="text-xs text-slate-500 font-semibold">
                   👥 <strong>{evt.attendeesCount}</strong> Students Attending
                 </span>
                 <button
                   onClick={() => handleRegisterEvent(evt.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                     evt.isRegistered
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                      : 'bg-violet-600 hover:bg-violet-700 text-white shadow-sm'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                      : 'bg-teal-600 hover:bg-teal-700 text-white shadow-subtle'
                   }`}
                 >
                   {evt.isRegistered && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -220,7 +220,7 @@ export const ClubsEventsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Clubs View */}
+      {/* 4. Clubs View */}
       {activeTab === 'clubs' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredClubs.map((club) => {
@@ -228,23 +228,23 @@ export const ClubsEventsPage: React.FC = () => {
             return (
               <div
                 key={club.id}
-                className="bg-white rounded-3xl border border-slate-200 hover:border-violet-300 p-6 shadow-subtle hover:shadow-elevated transition-all flex flex-col justify-between space-y-4"
+                className="bg-white rounded-3xl border border-slate-200/80 hover:border-teal-300 p-6 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shadow-xs">
                       {getClubIcon(club.iconName)}
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 uppercase tracking-wider">
+                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 uppercase tracking-wider">
                       {club.category}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-navy-900 leading-snug">
+                    <h3 className="text-base font-extrabold text-navy-900 leading-snug">
                       {club.name}
                     </h3>
-                    <p className="text-[11px] font-semibold text-violet-700 mt-0.5">
+                    <p className="text-[11px] font-bold text-teal-700 mt-0.5">
                       {club.acronym} • {club.leadName}
                     </p>
                   </div>
@@ -255,7 +255,7 @@ export const ClubsEventsPage: React.FC = () => {
 
                   <div className="flex flex-wrap gap-1 pt-1">
                     {club.tags.map((tag, i) => (
-                      <span key={i} className="text-[10px] bg-slate-50 text-slate-600 px-2 py-0.5 rounded border border-slate-200">
+                      <span key={i} className="text-[10px] bg-slate-50 text-slate-600 px-2 py-0.5 rounded border border-slate-200 font-medium">
                         #{tag}
                       </span>
                     ))}
@@ -267,15 +267,15 @@ export const ClubsEventsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-                  <span className="text-xs text-slate-500 font-medium">
+                  <span className="text-xs text-slate-500 font-semibold">
                     {club.memberCount} members
                   </span>
                   <button
                     onClick={() => handleToggleJoinClub(club.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-subtle ${
                       isJoined
-                        ? 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100'
-                        : 'bg-navy-900 hover:bg-violet-700 text-white'
+                        ? 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100'
+                        : 'bg-navy-950 hover:bg-teal-700 text-white'
                     }`}
                   >
                     {isJoined ? 'Member ✓' : 'Join Chapter'}
@@ -290,3 +290,4 @@ export const ClubsEventsPage: React.FC = () => {
     </div>
   );
 };
+export default ClubsEventsPage;

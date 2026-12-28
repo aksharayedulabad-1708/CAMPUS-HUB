@@ -1032,7 +1032,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
                 : lbl.isDest
                 ? 'bg-rose-600/90 text-white border-rose-400 ring-2 ring-rose-300 animate-bounce'
                 : lbl.isSelected
-                ? 'bg-indigo-600/95 text-white border-indigo-400 ring-2 ring-indigo-300'
+                ? 'bg-teal-600/95 text-white border-teal-400 ring-2 ring-teal-300'
                 : 'bg-slate-900/80 text-slate-200 border-slate-700 hover:bg-slate-800 hover:text-white'
             }`}
           >
@@ -1052,7 +1052,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
             onClick={() => onCameraModeChange('isometric')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
               cameraMode === 'isometric' 
-                ? 'bg-indigo-600 text-white shadow-sm font-semibold' 
+                ? 'bg-teal-600 text-white shadow-sm font-semibold' 
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
             title="Overview 3D Perspective"
@@ -1065,7 +1065,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
             onClick={() => onCameraModeChange('birds_eye')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
               cameraMode === 'birds_eye' 
-                ? 'bg-indigo-600 text-white shadow-sm font-semibold' 
+                ? 'bg-teal-600 text-white shadow-sm font-semibold' 
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
             title="Bird's-Eye Top Down"
@@ -1078,7 +1078,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
             onClick={() => onCameraModeChange('ground')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
               cameraMode === 'ground' 
-                ? 'bg-indigo-600 text-white shadow-sm font-semibold' 
+                ? 'bg-teal-600 text-white shadow-sm font-semibold' 
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
             title="Pedestrian Ground Eye-Level"
@@ -1107,10 +1107,10 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
         {selectedLocation && (
           <button
             onClick={handleFocusSelectedBuilding}
-            className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3 py-2 rounded-xl border border-indigo-500/40 text-indigo-300 hover:text-white hover:bg-indigo-900/40 shadow-lg text-xs font-medium transition-all"
+            className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-3 py-2 rounded-xl border border-teal-500/40 text-teal-300 hover:text-white hover:bg-teal-900/40 shadow-lg text-xs font-medium transition-all"
             title="Focus camera on selected building"
           >
-            <Crosshair className="w-3.5 h-3.5 text-indigo-400" />
+            <Crosshair className="w-3.5 h-3.5 text-teal-400" />
             <span>Focus: {selectedLocation.name}</span>
           </button>
         )}
@@ -1146,7 +1146,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
           <button
             onClick={() => setShowLabels((prev) => !prev)}
             className={`p-2 rounded-lg transition-colors text-xs flex items-center justify-center font-bold ${
-              showLabels ? 'text-indigo-400 bg-indigo-950/50' : 'text-slate-400 hover:bg-slate-800'
+              showLabels ? 'text-teal-400 bg-teal-950/50' : 'text-slate-400 hover:bg-slate-800'
             }`}
             title="Toggle Building Labels"
           >
@@ -1199,7 +1199,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
       {/* Loading Overlay */}
       {!isLoaded && !loadError && (
         <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center text-white z-30">
-          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3" />
+          <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-sm font-semibold">Initializing Anurag University 3D Campus Scene...</p>
           <p className="text-xs text-slate-400 mt-1">Generating 15 conceptual building models & walking paths</p>
         </div>
@@ -1214,7 +1214,7 @@ export const CampusCanvas3D: React.FC<CampusCanvas3DProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold"
+              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold"
             >
               Reload Page
             </button>

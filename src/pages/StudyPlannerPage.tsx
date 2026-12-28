@@ -184,11 +184,11 @@ export const StudyPlannerPage: React.FC = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
       
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-navy-900 via-navy-800 to-violet-900 rounded-3xl p-6 sm:p-8 text-white shadow-elevated flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* 1. Header Banner */}
+      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-elevated border border-navy-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-violet-500/20 text-violet-200 rounded-full text-xs font-bold border border-violet-400/20">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-500/15 text-teal-300 rounded-full text-xs font-bold border border-teal-500/30">
+            <Sparkles className="w-3.5 h-3.5 text-teal-400" />
             <span>AI Academic Goal Planner</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -200,9 +200,9 @@ export const StudyPlannerPage: React.FC = () => {
         </div>
 
         {studyPlan && (
-          <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 flex items-center gap-4 shrink-0">
+          <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 flex items-center gap-4 shrink-0 shadow-subtle">
             <div className="text-center">
-              <span className="text-2xl font-black text-amber-300">{progressPercent}%</span>
+              <span className="text-2xl font-black text-teal-400">{progressPercent}%</span>
               <p className="text-[10px] text-slate-300 uppercase tracking-wider font-semibold">Progress</p>
             </div>
             <div className="h-10 w-px bg-white/20" />
@@ -214,35 +214,35 @@ export const StudyPlannerPage: React.FC = () => {
         )}
       </div>
 
-      {/* Main Content Layout */}
+      {/* 2. Main Content Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: Plan Configurator */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle space-y-5 lg:col-span-1">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-card hover:shadow-card-hover transition-all space-y-5 lg:col-span-1">
           <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <Target className="w-5 h-5 text-violet-600" />
-            <h2 className="text-base font-bold text-navy-900">Configure Examination Goals</h2>
+            <Target className="w-5 h-5 text-teal-600" />
+            <h2 className="text-base font-extrabold text-navy-900">Configure Examination Goals</h2>
           </div>
 
           <div className="space-y-4 text-xs">
             {/* Target Exam Date */}
             <div>
-              <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+              <label className="font-bold text-navy-900 block mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-teal-600" />
                 <span>Target Examination Date</span>
               </label>
               <input
                 type="date"
                 value={examDate}
                 onChange={(e) => setExamDate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-violet-500 focus:bg-white"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-navy-900 font-semibold focus:outline-none focus:border-teal-500 focus:bg-white focus:ring-1 focus:ring-teal-500"
               />
             </div>
 
-            {/* Daily Hours Slider / Buttons */}
+            {/* Daily Hours Buttons */}
             <div>
-              <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <label className="font-bold text-navy-900 block mb-1.5 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-teal-600" />
                 <span>Daily Study Commitment ({dailyHours} hrs/day)</span>
               </label>
               <div className="grid grid-cols-4 gap-2">
@@ -253,7 +253,7 @@ export const StudyPlannerPage: React.FC = () => {
                     onClick={() => setDailyHours(hrs)}
                     className={`py-2 rounded-xl font-bold text-xs border transition-all ${
                       dailyHours === hrs
-                        ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
+                        ? 'bg-navy-950 text-white border-navy-950 shadow-subtle'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -265,8 +265,8 @@ export const StudyPlannerPage: React.FC = () => {
 
             {/* Subject Selection */}
             <div>
-              <label className="font-bold text-slate-700 block mb-1.5 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+              <label className="font-bold text-navy-900 block mb-1.5 flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-teal-600" />
                 <span>Select Subjects to Cover ({selectedSubjects.length})</span>
               </label>
               <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
@@ -279,13 +279,13 @@ export const StudyPlannerPage: React.FC = () => {
                       onClick={() => handleToggleSubject(sub)}
                       className={`w-full text-left px-3 py-2 rounded-xl text-[11px] font-semibold border flex items-center justify-between transition-colors ${
                         isSelected
-                          ? 'bg-violet-50 text-violet-800 border-violet-200'
+                          ? 'bg-teal-50 text-teal-900 border-teal-200/80 shadow-2xs'
                           : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
                       <span className="truncate">{sub}</span>
                       {isSelected ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                       ) : (
                         <Circle className="w-3.5 h-3.5 text-slate-300 shrink-0" />
                       )}
@@ -299,7 +299,7 @@ export const StudyPlannerPage: React.FC = () => {
             <button
               onClick={handleGeneratePlan}
               disabled={isGenerating || selectedSubjects.length === 0}
-              className="w-full py-3 bg-violet-600 hover:bg-violet-700 disabled:bg-slate-200 text-white rounded-xl font-bold transition-all shadow-md shadow-violet-600/20 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-200 text-white rounded-xl font-bold transition-all shadow-subtle flex items-center justify-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
               <span>{isGenerating ? 'Synthesizing Schedule...' : 'Generate AI Study Plan'}</span>
@@ -313,15 +313,15 @@ export const StudyPlannerPage: React.FC = () => {
             <div className="space-y-6">
               
               {/* Plan Actions Bar */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-subtle flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-card flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-navy-900">{studyPlan.title}</h3>
+                  <h3 className="text-base font-extrabold text-navy-900">{studyPlan.title}</h3>
                   <p className="text-xs text-slate-500">Target Date: {studyPlan.targetExamDate} • {studyPlan.dailyHours} hrs daily</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handlePrint}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors shadow-2xs"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>Print Schedule</span>
@@ -338,13 +338,13 @@ export const StudyPlannerPage: React.FC = () => {
 
               {/* Weeks List */}
               {studyPlan.weeks.map((week, wIdx) => (
-                <div key={wIdx} className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle space-y-4">
+                <div key={wIdx} className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-card hover:shadow-card-hover transition-all space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 px-2 py-0.5 rounded">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 border border-teal-200/60 px-2.5 py-0.5 rounded-full">
                         Week {week.weekNumber}
                       </span>
-                      <h4 className="text-base font-bold text-navy-900 mt-1">{week.theme}</h4>
+                      <h4 className="text-base font-extrabold text-navy-900 mt-1">{week.theme}</h4>
                     </div>
                   </div>
 
@@ -353,10 +353,10 @@ export const StudyPlannerPage: React.FC = () => {
                       <div
                         key={dIdx}
                         onClick={() => toggleTaskStatus(wIdx, dIdx)}
-                        className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
+                        className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 shadow-2xs ${
                           day.status === 'completed'
                             ? 'bg-emerald-50/50 border-emerald-200 text-slate-500'
-                            : 'bg-slate-50 border-slate-200 hover:border-violet-300 text-navy-900'
+                            : 'bg-slate-50/80 border-slate-200 hover:border-teal-300 text-navy-900'
                         }`}
                       >
                         <button
@@ -373,12 +373,12 @@ export const StudyPlannerPage: React.FC = () => {
 
                         <div className="flex-1 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-navy-900">{day.day}</span>
-                            <span className="text-[10px] bg-white px-1.5 py-0.5 rounded text-slate-500 font-semibold border border-slate-200">
+                            <span className="text-xs font-extrabold text-navy-900">{day.day}</span>
+                            <span className="text-[10px] bg-white px-1.5 py-0.5 rounded text-slate-600 font-bold border border-slate-200">
                               {day.hours}h
                             </span>
                           </div>
-                          <p className="text-[11px] font-bold text-violet-700">{day.subject}</p>
+                          <p className="text-[11px] font-bold text-teal-700">{day.subject}</p>
                           <p className={`text-xs leading-relaxed ${day.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-600'}`}>
                             {day.topic}
                           </p>
@@ -391,27 +391,27 @@ export const StudyPlannerPage: React.FC = () => {
 
               {/* Linked Campus Library Materials */}
               {studyPlan.recommendedResources && studyPlan.recommendedResources.length > 0 && (
-                <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-subtle space-y-4">
+                <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-card space-y-4">
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-5 h-5 text-violet-600" />
-                    <h4 className="text-base font-bold text-navy-900">Recommended Library Notes for this Plan</h4>
+                    <BookOpen className="w-5 h-5 text-teal-600" />
+                    <h4 className="text-base font-extrabold text-navy-900">Recommended Library Notes for this Plan</h4>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {studyPlan.recommendedResources.map((res) => (
                       <Link
                         key={res.id}
                         to={`/library/${res.id}`}
-                        className="p-3 bg-violet-50/70 border border-violet-200 rounded-2xl hover:bg-violet-100 transition-colors flex flex-col justify-between"
+                        className="p-3.5 bg-teal-50/70 border border-teal-200/70 rounded-2xl hover:bg-teal-100/70 transition-colors flex flex-col justify-between shadow-2xs"
                       >
                         <div>
-                          <span className="text-[10px] font-bold bg-white text-violet-700 px-1.5 py-0.5 rounded border border-violet-200">
+                          <span className="text-[10px] font-bold bg-white text-teal-800 px-2 py-0.5 rounded-md border border-teal-200">
                             {res.subjectCode}
                           </span>
-                          <h5 className="text-xs font-bold text-navy-900 mt-1 line-clamp-2">{res.title}</h5>
+                          <h5 className="text-xs font-bold text-navy-900 mt-1.5 line-clamp-2">{res.title}</h5>
                         </div>
-                        <span className="text-[11px] font-bold text-violet-700 mt-2 flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-teal-800 mt-2 flex items-center gap-1">
                           <span>View Note</span>
-                          <ArrowRight className="w-3 h-3" />
+                          <ArrowRight className="w-3 h-3 text-teal-600" />
                         </span>
                       </Link>
                     ))}
@@ -421,13 +421,13 @@ export const StudyPlannerPage: React.FC = () => {
 
             </div>
           ) : (
-            <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-4 shadow-subtle flex flex-col items-center justify-center min-h-[420px]">
-              <div className="w-16 h-16 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center shadow-inner">
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-4 shadow-card flex flex-col items-center justify-center min-h-[420px]">
+              <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center shadow-inner">
                 <CalendarCheck className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-navy-900">No Active Study Plan Generated Yet</h3>
-              <p className="text-xs text-slate-500 max-w-sm">
-                Select your target examination date and subjects in the left panel, then click **Generate AI Study Plan** to create your customized academic roadmap.
+              <h3 className="text-lg font-extrabold text-navy-900">No Active Study Plan Generated Yet</h3>
+              <p className="text-xs text-slate-500 max-w-sm leading-relaxed">
+                Select your target examination date and subjects in the left panel, then click <strong>Generate AI Study Plan</strong> to create your customized academic roadmap.
               </p>
             </div>
           )}
@@ -438,3 +438,4 @@ export const StudyPlannerPage: React.FC = () => {
     </div>
   );
 };
+export default StudyPlannerPage;

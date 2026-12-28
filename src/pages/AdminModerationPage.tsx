@@ -156,39 +156,39 @@ export const AdminModerationPage: React.FC = () => {
 
       {/* KPI Stats Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-1">
+        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-card hover:shadow-card-hover transition-all space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-400 uppercase">Pending Review</span>
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
           </div>
-          <p className="text-2xl font-extrabold text-amber-600">{pendingResources.length}</p>
+          <p className="text-2xl font-black text-amber-600">{pendingResources.length}</p>
           <p className="text-[10px] text-slate-400">Awaiting moderator decision</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-1">
+        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-card hover:shadow-card-hover transition-all space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-400 uppercase">Approved Live</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
-          <p className="text-2xl font-extrabold text-navy-900">{approvedResources.length}</p>
+          <p className="text-2xl font-black text-navy-900">{approvedResources.length}</p>
           <p className="text-[10px] text-slate-400">Live in digital library</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-1">
+        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-card hover:shadow-card-hover transition-all space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-400 uppercase">Rejected</span>
             <X className="w-4 h-4 text-rose-500" />
           </div>
-          <p className="text-2xl font-extrabold text-rose-600">{rejectedResources.length}</p>
+          <p className="text-2xl font-black text-rose-600">{rejectedResources.length}</p>
           <p className="text-[10px] text-slate-400">Returned with feedback</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-1">
+        <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-card hover:shadow-card-hover transition-all space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-400 uppercase">Approval Rate</span>
-            <span className="text-[11px] font-bold text-emerald-600">{approvalRate}%</span>
+            <span className="text-[11px] font-bold text-teal-600">{approvalRate}%</span>
           </div>
-          <p className="text-2xl font-extrabold text-violet-600">{approvalRate}%</p>
+          <p className="text-2xl font-black text-teal-700">{approvalRate}%</p>
           <p className="text-[10px] text-slate-400">Quality pass threshold</p>
         </div>
       </div>
@@ -246,21 +246,21 @@ export const AdminModerationPage: React.FC = () => {
 
       {/* Tab 1: Pending Queue */}
       {activeTab === 'pending' && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-subtle space-y-6">
+        <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-card space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-600" />
-              <h2 className="text-base font-bold text-navy-900">Incoming Materials Queue</h2>
+              <h2 className="text-base font-extrabold text-navy-900">Incoming Materials Queue</h2>
             </div>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-slate-500 font-medium">
               {pendingResources.length} submissions pending review
             </span>
           </div>
 
           {pendingResources.length === 0 ? (
             <div className="p-12 text-center space-y-2">
-              <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-              <h3 className="text-base font-bold text-navy-900">All submissions moderated!</h3>
+              <CheckCircle2 className="w-12 h-12 text-teal-600 mx-auto" />
+              <h3 className="text-base font-extrabold text-navy-900">All submissions moderated!</h3>
               <p className="text-xs text-slate-500">There are no pending documents waiting for administrator review.</p>
               <Link
                 to="/submit"
@@ -274,7 +274,7 @@ export const AdminModerationPage: React.FC = () => {
               {pendingResources.map((res: AcademicResource) => (
                 <div 
                   key={res.id} 
-                  className="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-violet-200 transition-all shadow-2xs space-y-4"
+                  className="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:border-teal-300 transition-all shadow-2xs space-y-4"
                 >
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div className="space-y-1.5 max-w-2xl">
@@ -282,7 +282,7 @@ export const AdminModerationPage: React.FC = () => {
                         <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
                           Pending Moderation
                         </span>
-                        <span className="text-[10px] font-bold bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold bg-teal-50 border border-teal-200/60 text-teal-800 px-2.5 py-0.5 rounded-full">
                           {res.category}
                         </span>
                         <span className="text-[10px] font-medium text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
@@ -366,10 +366,10 @@ export const AdminModerationPage: React.FC = () => {
               <div key={res.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold bg-violet-100 text-violet-800 px-1.5 py-0.2 rounded">
+                    <span className="text-[10px] font-bold bg-teal-50 border border-teal-200/60 text-teal-800 px-2 py-0.5 rounded-md">
                       {res.subjectCode}
                     </span>
-                    <Link to={`/library/${res.id}`} className="text-xs font-bold text-navy-900 hover:text-violet-700">
+                    <Link to={`/library/${res.id}`} className="text-xs font-extrabold text-navy-900 hover:text-teal-700">
                       {res.title}
                     </Link>
                   </div>
@@ -537,8 +537,8 @@ export const AdminModerationPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 p-6 space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-violet-600" />
-                <h3 className="text-base font-bold text-navy-900">Edit Resource Metadata</h3>
+                <Edit3 className="w-5 h-5 text-teal-600" />
+                <h3 className="text-base font-extrabold text-navy-900">Edit Resource Metadata</h3>
               </div>
               <button onClick={() => setEditingResource(null)} className="text-slate-400 hover:text-slate-600">
                 <X className="w-5 h-5" />
@@ -547,66 +547,66 @@ export const AdminModerationPage: React.FC = () => {
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Title</label>
+                <label className="text-xs font-bold text-navy-900 block mb-1">Title</label>
                 <input
                   type="text"
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-violet-500"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Subject</label>
+                  <label className="text-xs font-bold text-navy-900 block mb-1">Subject</label>
                   <input
                     type="text"
                     required
                     value={editSubject}
                     onChange={(e) => setEditSubject(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Subject Code</label>
+                  <label className="text-xs font-bold text-navy-900 block mb-1">Subject Code</label>
                   <input
                     type="text"
                     required
                     value={editSubjectCode}
                     onChange={(e) => setEditSubjectCode(e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 uppercase"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 focus:bg-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500 uppercase"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Year</label>
+                  <label className="text-xs font-bold text-navy-900 block mb-1">Year</label>
                   <select
                     value={editYear}
                     onChange={(e) => setEditYear(e.target.value as AcademicYear)}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 font-medium"
                   >
                     {ACADEMIC_YEARS.map(y => <option key={y} value={y}>{y}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Branch</label>
+                  <label className="text-xs font-bold text-navy-900 block mb-1">Branch</label>
                   <select
                     value={editBranch}
                     onChange={(e) => setEditBranch(e.target.value as Branch)}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 font-medium"
                   >
                     {BRANCHES.map(b => <option key={b} value={b}>{b}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Semester</label>
+                  <label className="text-xs font-bold text-navy-900 block mb-1">Semester</label>
                   <select
                     value={editSemester}
                     onChange={(e) => setEditSemester(parseInt(e.target.value))}
-                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                    className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 font-medium"
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>Sem {s}</option>)}
                   </select>
@@ -614,11 +614,11 @@ export const AdminModerationPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Category</label>
+                <label className="text-xs font-bold text-navy-900 block mb-1">Category</label>
                 <select
                   value={editCategory}
                   onChange={(e) => setEditCategory(e.target.value as ResourceCategory)}
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-navy-900 font-medium"
                 >
                   {RESOURCE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
@@ -634,7 +634,7 @@ export const AdminModerationPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-sm"
+                  className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-subtle"
                 >
                   Save Changes
                 </button>
@@ -648,10 +648,10 @@ export const AdminModerationPage: React.FC = () => {
       {inspectingResource && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150">
-            <div className="p-6 bg-gradient-to-r from-navy-950 to-violet-950 text-white flex items-center justify-between">
+            <div className="p-6 bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 text-white flex items-center justify-between border-b border-navy-800">
               <div>
-                <span className="text-[10px] uppercase font-bold text-violet-300">Document Inspection</span>
-                <h3 className="text-base font-bold text-white mt-0.5">{inspectingResource.title}</h3>
+                <span className="text-[10px] uppercase font-bold text-teal-300">Document Inspection</span>
+                <h3 className="text-base font-extrabold text-white mt-0.5">{inspectingResource.title}</h3>
               </div>
               <button onClick={() => setInspectingResource(null)} className="text-white/80 hover:text-white p-2">
                 <X className="w-5 h-5" />
@@ -691,7 +691,7 @@ export const AdminModerationPage: React.FC = () => {
                   <span>Attached File Preview</span>
                   <button
                     onClick={() => downloadResourceFile(inspectingResource)}
-                    className="text-violet-700 hover:underline flex items-center gap-1"
+                    className="text-teal-700 hover:underline flex items-center gap-1 font-bold"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Download Original</span>

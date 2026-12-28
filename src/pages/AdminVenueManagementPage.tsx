@@ -226,11 +226,11 @@ export const AdminVenueManagementPage: React.FC = () => {
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* Top Banner & Stats */}
-      <div className="relative overflow-hidden rounded-3xl bg-navy-900 border border-navy-800 text-white p-6 sm:p-8 shadow-elevated">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 border border-navy-800 text-white p-6 sm:p-8 shadow-elevated">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-bold uppercase tracking-wider">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-300 text-xs font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
               <span>Role-Protected Venue Portal</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -239,27 +239,27 @@ export const AdminVenueManagementPage: React.FC = () => {
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl">
               Review student and department space reservations, re-validate slot overlaps, manage facility opening hours, and configure active campus spaces.
             </p>
-            <div className="text-xs text-rose-300 font-medium">
+            <div className="text-xs text-teal-300 font-medium">
               Active Reviewer Session: <strong className="text-white">{user.name}</strong> ({user.role})
             </div>
           </div>
 
           {/* Quick Metrics */}
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-3 bg-white/10 rounded-2xl border border-white/10">
+            <div className="p-3 bg-white/10 rounded-2xl border border-white/10 shadow-subtle">
               <span className="block text-xl sm:text-2xl font-black text-amber-400">
                 {pendingBookings.length}
               </span>
               <span className="text-[11px] font-semibold text-slate-300">Pending</span>
             </div>
-            <div className="p-3 bg-white/10 rounded-2xl border border-white/10">
+            <div className="p-3 bg-white/10 rounded-2xl border border-white/10 shadow-subtle">
               <span className="block text-xl sm:text-2xl font-black text-emerald-400">
                 {approvedBookings.length}
               </span>
               <span className="text-[11px] font-semibold text-slate-300">Confirmed</span>
             </div>
-            <div className="p-3 bg-white/10 rounded-2xl border border-white/10">
-              <span className="block text-xl sm:text-2xl font-black text-violet-300">
+            <div className="p-3 bg-white/10 rounded-2xl border border-white/10 shadow-subtle">
+              <span className="block text-xl sm:text-2xl font-black text-teal-400">
                 {venues.filter((v) => v.isActive).length}/{venues.length}
               </span>
               <span className="text-[11px] font-semibold text-slate-300">Active Venues</span>
@@ -288,7 +288,7 @@ export const AdminVenueManagementPage: React.FC = () => {
           onClick={() => setActiveTab('pending')}
           className={`pb-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'pending'
-              ? 'border-violet-600 text-violet-600'
+              ? 'border-teal-600 text-teal-750'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -300,7 +300,7 @@ export const AdminVenueManagementPage: React.FC = () => {
           onClick={() => setActiveTab('confirmed')}
           className={`pb-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'confirmed'
-              ? 'border-violet-600 text-violet-600'
+              ? 'border-teal-600 text-teal-750'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -312,7 +312,7 @@ export const AdminVenueManagementPage: React.FC = () => {
           onClick={() => setActiveTab('venues')}
           className={`pb-3 px-4 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all ${
             activeTab === 'venues'
-              ? 'border-violet-600 text-violet-600'
+              ? 'border-teal-600 text-teal-750'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -369,11 +369,11 @@ export const AdminVenueManagementPage: React.FC = () => {
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
                       <div className="flex items-center gap-1 font-bold text-navy-900">
-                        <Calendar className="w-3.5 h-3.5 text-violet-600" />
+                        <Calendar className="w-3.5 h-3.5 text-teal-600" />
                         <span>{b.bookingDate}</span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-violet-600" />
+                      <div className="flex items-center gap-1 font-medium">
+                        <Clock className="w-3.5 h-3.5 text-teal-600" />
                         <span>{b.startTime} - {b.endTime}</span>
                       </div>
                       <div className="flex items-center gap-1">
@@ -526,9 +526,9 @@ export const AdminVenueManagementPage: React.FC = () => {
 
             <button
               onClick={handleOpenCreateVenue}
-              className="px-4 py-2 bg-navy-900 hover:bg-navy-950 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors"
+              className="px-4 py-2 bg-navy-950 hover:bg-teal-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-subtle transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-teal-300" />
               <span>Add New Venue</span>
             </button>
           </div>
@@ -537,8 +537,8 @@ export const AdminVenueManagementPage: React.FC = () => {
             {venues.map((venue) => (
               <div
                 key={venue.id}
-                className={`bg-white rounded-2xl border p-5 shadow-subtle flex flex-col justify-between gap-4 ${
-                  venue.isActive ? 'border-slate-200' : 'border-rose-200 bg-rose-50/20'
+                className={`bg-white rounded-3xl border p-5 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between gap-4 ${
+                  venue.isActive ? 'border-slate-200/80' : 'border-rose-200 bg-rose-50/20'
                 }`}
               >
                 <div className="space-y-3">
@@ -548,7 +548,7 @@ export const AdminVenueManagementPage: React.FC = () => {
                         <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs font-bold">
                           {venue.roomNumber}
                         </span>
-                        <span className="text-xs text-violet-600 font-semibold">{venue.venueType}</span>
+                        <span className="text-xs text-teal-700 font-bold">{venue.venueType}</span>
                       </div>
                       <h4 className="font-bold text-navy-900 text-base mt-1">{venue.name}</h4>
                       <p className="text-xs text-slate-500">{venue.building}</p>
@@ -688,8 +688,8 @@ export const AdminVenueManagementPage: React.FC = () => {
       {isVenueModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-elevated w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
-            <div className="p-5 bg-navy-900 text-white flex items-center justify-between">
-              <h3 className="font-bold text-base">
+            <div className="p-5 bg-gradient-to-r from-navy-950 to-slate-900 text-white flex items-center justify-between border-b border-navy-800">
+              <h3 className="font-extrabold text-base">
                 {editingVenue ? 'Edit Venue Specifications' : 'Add New Campus Venue'}
               </h3>
               <button
@@ -702,7 +702,7 @@ export const AdminVenueManagementPage: React.FC = () => {
 
             <form onSubmit={handleSaveVenue} className="p-6 space-y-4 overflow-y-auto flex-1">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-navy-900 mb-1">
                   Venue Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -711,7 +711,7 @@ export const AdminVenueManagementPage: React.FC = () => {
                   placeholder="e.g. Alan Turing Computing & AI Laboratory"
                   value={venueName}
                   onChange={(e) => setVenueName(e.target.value)}
-                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                 />
               </div>
 
@@ -839,7 +839,7 @@ export const AdminVenueManagementPage: React.FC = () => {
                   id="isActiveCheck"
                   checked={venueIsActive}
                   onChange={(e) => setVenueIsActive(e.target.checked)}
-                  className="w-4 h-4 accent-violet-600 rounded"
+                  className="w-4 h-4 accent-teal-600 rounded"
                 />
                 <label htmlFor="isActiveCheck" className="text-xs font-bold text-slate-700 cursor-pointer">
                   Venue is Active and open for student booking requests
@@ -857,7 +857,7 @@ export const AdminVenueManagementPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-900/20"
+                  className="px-5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-subtle"
                 >
                   {editingVenue ? 'Save Changes' : 'Create Venue'}
                 </button>

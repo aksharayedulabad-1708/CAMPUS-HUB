@@ -155,17 +155,17 @@ export const VenueBookingPage: React.FC = () => {
     <div className="space-y-8 animate-in fade-in duration-300">
       
       {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-navy-900 border border-navy-800 text-white p-6 sm:p-10 shadow-elevated">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 bg-violet-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 -mb-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 border border-navy-800/80 text-white p-6 sm:p-10 shadow-card">
+        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 bg-teal-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 -mb-12 w-64 h-64 bg-teal-600/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Smart Campus Venue Booking</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
             Discover & Reserve Campus Spaces
           </h1>
 
@@ -179,7 +179,7 @@ export const VenueBookingPage: React.FC = () => {
               onClick={() => setActiveTab('directory')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'directory'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-900/40'
+                  ? 'bg-teal-600 text-white shadow-subtle ring-1 ring-teal-400/40'
                   : 'bg-white/10 hover:bg-white/20 text-slate-200'
               }`}
             >
@@ -191,7 +191,7 @@ export const VenueBookingPage: React.FC = () => {
               onClick={() => setActiveTab('my-bookings')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                 activeTab === 'my-bookings'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-900/40'
+                  ? 'bg-teal-600 text-white shadow-subtle ring-1 ring-teal-400/40'
                   : 'bg-white/10 hover:bg-white/20 text-slate-200'
               }`}
             >
@@ -214,7 +214,7 @@ export const VenueBookingPage: React.FC = () => {
         <div className="space-y-6">
           
           {/* Filter & Search Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-subtle space-y-5">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-5">
             
             {/* Top row: Search input + Date & Time Interval Check */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
@@ -227,7 +227,7 @@ export const VenueBookingPage: React.FC = () => {
                   placeholder="Search by venue name, room, building..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600 font-medium"
+                  className="w-full pl-9 pr-3.5 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 font-medium"
                 />
                 {searchQuery && (
                   <button
@@ -245,13 +245,13 @@ export const VenueBookingPage: React.FC = () => {
                   Booking Date
                 </label>
                 <div className="relative">
-                  <Calendar className="w-4 h-4 text-violet-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Calendar className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="date"
                     min="2026-10-09"
                     value={filterDate}
                     onChange={(e) => setFilterDate(e.target.value)}
-                    className="w-full pl-9 pr-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                    className="w-full pl-9 pr-2.5 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
               </div>
@@ -262,12 +262,12 @@ export const VenueBookingPage: React.FC = () => {
                   Start Time
                 </label>
                 <div className="relative">
-                  <Clock className="w-4 h-4 text-violet-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Clock className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="time"
                     value={filterStartTime}
                     onChange={(e) => setFilterStartTime(e.target.value)}
-                    className="w-full pl-9 pr-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                    className="w-full pl-9 pr-2 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
               </div>
@@ -278,12 +278,12 @@ export const VenueBookingPage: React.FC = () => {
                   End Time
                 </label>
                 <div className="relative">
-                  <Clock className="w-4 h-4 text-violet-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Clock className="w-4 h-4 text-teal-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="time"
                     value={filterEndTime}
                     onChange={(e) => setFilterEndTime(e.target.value)}
-                    className="w-full pl-9 pr-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                    className="w-full pl-9 pr-2 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
               </div>
@@ -316,7 +316,7 @@ export const VenueBookingPage: React.FC = () => {
                     onClick={() => setSelectedType(t)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                       selectedType === t
-                        ? 'bg-navy-900 text-white shadow-sm'
+                        ? 'bg-navy-950 text-white shadow-subtle ring-1 ring-teal-500'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                     }`}
                   >
@@ -337,7 +337,7 @@ export const VenueBookingPage: React.FC = () => {
                 <select
                   value={selectedBuilding}
                   onChange={(e) => setSelectedBuilding(e.target.value)}
-                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-violet-500/20"
+                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20"
                 >
                   <option value="All">All Campus Buildings</option>
                   {availableBuildings.map((b) => (
@@ -360,7 +360,7 @@ export const VenueBookingPage: React.FC = () => {
                     step="10"
                     value={minCapacity}
                     onChange={(e) => setMinCapacity(Number(e.target.value))}
-                    className="w-full accent-violet-600"
+                    className="w-full accent-teal-600 cursor-pointer"
                   />
                   <span className="text-xs font-bold text-slate-700 w-10 text-right">
                     {minCapacity > 0 ? `${minCapacity}+` : 'All'}
@@ -382,7 +382,7 @@ export const VenueBookingPage: React.FC = () => {
                         onClick={() => toggleFacility(fac)}
                         className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-colors ${
                           isChecked
-                            ? 'bg-violet-600 text-white'
+                            ? 'bg-teal-600 text-white'
                             : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                         }`}
                       >
@@ -439,14 +439,14 @@ export const VenueBookingPage: React.FC = () => {
                 return (
                   <div
                     key={venue.id}
-                    className={`bg-white rounded-3xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-subtle hover:shadow-elevated ${
+                    className={`bg-white rounded-3xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-card hover:shadow-card-hover ${
                       !venue.isActive
                         ? 'border-slate-200 opacity-80'
                         : isSlotValid && availability.available
                         ? 'border-emerald-200 hover:border-emerald-300'
                         : isSlotValid && !availability.available
                         ? 'border-rose-200 hover:border-rose-300'
-                        : 'border-slate-200'
+                        : 'border-slate-200/80 hover:border-teal-500/50'
                     }`}
                   >
                     {/* Venue Card Header & Image */}
@@ -456,14 +456,14 @@ export const VenueBookingPage: React.FC = () => {
                         alt={venue.name}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/30 to-transparent" />
 
                       {/* Top Badges */}
                       <div className="absolute top-3 left-3 flex items-center gap-2">
                         <span className="px-2.5 py-1 rounded-full bg-navy-950/80 backdrop-blur-md text-white text-[11px] font-bold border border-white/10">
                           {venue.roomNumber}
                         </span>
-                        <span className="px-2.5 py-1 rounded-full bg-violet-600/90 backdrop-blur-md text-white text-[10px] font-bold">
+                        <span className="px-2.5 py-1 rounded-full bg-teal-600/90 backdrop-blur-md text-white text-[10px] font-bold">
                           {venue.venueType}
                         </span>
                       </div>
@@ -496,11 +496,11 @@ export const VenueBookingPage: React.FC = () => {
 
                       {/* Bottom Info on image */}
                       <div className="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 className="font-bold text-base line-clamp-1 group-hover:text-violet-200 transition-colors">
+                        <h3 className="font-bold text-base line-clamp-1 group-hover:text-teal-200 transition-colors">
                           {venue.name}
                         </h3>
                         <div className="flex items-center gap-1.5 text-xs text-slate-300">
-                          <MapPin className="w-3.5 h-3.5 text-violet-400" />
+                          <MapPin className="w-3.5 h-3.5 text-teal-400" />
                           <span className="line-clamp-1">{venue.building}</span>
                         </div>
                       </div>
@@ -512,8 +512,8 @@ export const VenueBookingPage: React.FC = () => {
                         {/* Capacity & Permitted Hours */}
                         <div className="flex items-center justify-between text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                           <div className="flex items-center gap-1.5 font-semibold">
-                            <Users className="w-4 h-4 text-violet-600" />
-                            <span>Capacity: <strong className="text-navy-900">{venue.capacity}</strong></span>
+                            <Users className="w-4 h-4 text-teal-600" />
+                            <span>Capacity: <strong className="text-navy-950">{venue.capacity}</strong></span>
                           </div>
                           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
                             <Clock className="w-3.5 h-3.5 text-slate-400" />
@@ -569,12 +569,12 @@ export const VenueBookingPage: React.FC = () => {
                         <button
                           disabled={!venue.isActive}
                           onClick={() => handleOpenBooking(venue)}
-                          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm ${
+                          className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-subtle ${
                             !venue.isActive
                               ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
                               : isSlotValid && !availability.available
                               ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                              : 'bg-violet-600 hover:bg-violet-700 text-white'
+                              : 'bg-navy-950 hover:bg-teal-700 text-white'
                           }`}
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -609,7 +609,7 @@ export const VenueBookingPage: React.FC = () => {
 
             <button
               onClick={() => setActiveTab('directory')}
-              className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm"
+              className="px-4 py-2 bg-navy-950 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-subtle"
             >
               <Plus className="w-4 h-4" />
               <span>Book New Venue</span>
@@ -617,8 +617,8 @@ export const VenueBookingPage: React.FC = () => {
           </div>
 
           {userBookings.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-4 shadow-subtle">
-              <div className="w-14 h-14 bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center mx-auto">
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center space-y-4 shadow-card">
+              <div className="w-14 h-14 bg-teal-50 text-teal-700 rounded-2xl flex items-center justify-center mx-auto border border-teal-100">
                 <CalendarCheck className="w-7 h-7" />
               </div>
               <div className="space-y-1">
@@ -629,7 +629,7 @@ export const VenueBookingPage: React.FC = () => {
               </div>
               <button
                 onClick={() => setActiveTab('directory')}
-                className="px-5 py-2.5 bg-navy-900 hover:bg-navy-950 text-white rounded-xl text-xs font-bold transition-colors"
+                className="px-5 py-2.5 bg-navy-950 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-subtle"
               >
                 Browse Venues
               </button>
@@ -804,7 +804,7 @@ export const VenueBookingPage: React.FC = () => {
                   min="2026-10-09"
                   value={formDate}
                   onChange={(e) => setFormDate(e.target.value)}
-                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                 />
               </div>
 
@@ -819,7 +819,7 @@ export const VenueBookingPage: React.FC = () => {
                     required
                     value={formStartTime}
                     onChange={(e) => setFormStartTime(e.target.value)}
-                    className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                    className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
                 <div>
@@ -831,7 +831,7 @@ export const VenueBookingPage: React.FC = () => {
                     required
                     value={formEndTime}
                     onChange={(e) => setFormEndTime(e.target.value)}
-                    className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                    className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                   />
                 </div>
               </div>
@@ -853,7 +853,7 @@ export const VenueBookingPage: React.FC = () => {
                   required
                   value={formAttendees}
                   onChange={(e) => setFormAttendees(Number(e.target.value))}
-                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                 />
                 {formAttendees > bookingVenue.capacity && (
                   <p className="text-rose-600 text-xs mt-1 font-semibold">
@@ -873,7 +873,7 @@ export const VenueBookingPage: React.FC = () => {
                   placeholder="e.g. AI Study Group Workshop, ACM Competitive Coding Sprint, Guest Lecture"
                   value={formPurpose}
                   onChange={(e) => setFormPurpose(e.target.value)}
-                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                  className="w-full py-2.5 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                 />
               </div>
 
@@ -887,7 +887,7 @@ export const VenueBookingPage: React.FC = () => {
                   placeholder="e.g. Need podium microphone, extra whiteboard markers, HDMI adaptor"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full py-2 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-600"
+                  className="w-full py-2 px-3.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600"
                 />
               </div>
 
@@ -951,7 +951,7 @@ export const VenueBookingPage: React.FC = () => {
                     formAttendees > bookingVenue.capacity ||
                     formStartTime >= formEndTime
                   }
-                  className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-md shadow-violet-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-subtle disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Send className="w-4 h-4" />
                   <span>{formSubmitting ? 'Validating...' : 'Submit Booking Request'}</span>

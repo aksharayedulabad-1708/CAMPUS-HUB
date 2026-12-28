@@ -196,14 +196,14 @@ export const CampusNavigatorPage: React.FC = () => {
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* 1. Header Banner & Demonstration Disclaimer */}
-      <div className="bg-gradient-to-r from-navy-900 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-elevated relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-r from-navy-950 via-navy-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-card border border-navy-800/80 relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-500/20 text-indigo-200 rounded-full text-xs font-bold border border-indigo-400/30">
-                <Box className="w-3.5 h-3.5 text-indigo-300" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-500/20 text-teal-300 rounded-full text-xs font-bold border border-teal-400/30">
+                <Box className="w-3.5 h-3.5 text-teal-300" />
                 <span>3D Anurag University Campus Navigator</span>
               </span>
               {IS_DEMONSTRATION_DATA && (
@@ -214,7 +214,7 @@ export const CampusNavigatorPage: React.FC = () => {
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               Interactive 3D Campus Walking Guide
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -223,35 +223,35 @@ export const CampusNavigatorPage: React.FC = () => {
           </div>
 
           {/* Quick Presets for Target Routes */}
-          <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 flex flex-col gap-2 shrink-0">
+          <div className="bg-navy-900/80 backdrop-blur-md p-4 rounded-2xl border border-navy-700/80 shadow-subtle flex flex-col gap-2 shrink-0">
             <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
               Featured Campus Routes:
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
               <button
                 onClick={() => handleSelectPreset('gate-main', 'block-h')}
-                className="text-left text-xs bg-white/10 hover:bg-indigo-600/50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2"
+                className="text-left text-xs bg-navy-950/60 hover:bg-teal-700/60 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2 border border-navy-800"
               >
                 <span>Main Gate ➔ H Block (Tower)</span>
                 <ChevronRight className="w-3 h-3 opacity-60" />
               </button>
               <button
                 onClick={() => handleSelectPreset('block-a', 'block-h')}
-                className="text-left text-xs bg-white/10 hover:bg-indigo-600/50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2"
+                className="text-left text-xs bg-navy-950/60 hover:bg-teal-700/60 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2 border border-navy-800"
               >
                 <span>A Block ➔ H Block (Tower)</span>
                 <ChevronRight className="w-3 h-3 opacity-60" />
               </button>
               <button
                 onClick={() => handleSelectPreset('block-c', 'auditorium-apj')}
-                className="text-left text-xs bg-white/10 hover:bg-indigo-600/50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2"
+                className="text-left text-xs bg-navy-950/60 hover:bg-teal-700/60 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2 border border-navy-800"
               >
                 <span>C Block ➔ APJ Auditorium</span>
                 <ChevronRight className="w-3 h-3 opacity-60" />
               </button>
               <button
                 onClick={() => handleSelectPreset('parking-main', 'block-e')}
-                className="text-left text-xs bg-white/10 hover:bg-indigo-600/50 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2"
+                className="text-left text-xs bg-navy-950/60 hover:bg-teal-700/60 text-white px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center justify-between gap-2 border border-navy-800"
               >
                 <span>Parking ➔ E Block (Central Library)</span>
                 <ChevronRight className="w-3 h-3 opacity-60" />
@@ -290,7 +290,7 @@ export const CampusNavigatorPage: React.FC = () => {
                 setStartLocId(e.target.value);
                 setStartEntId('');
               }}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+              className="w-full bg-slate-50 border border-slate-200/80 text-slate-800 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 focus:bg-white transition-all"
             >
               <optgroup label="Entrances & Transit">
                 <option value="gate-main">Main Gate (Campus Entrance)</option>
@@ -338,7 +338,7 @@ export const CampusNavigatorPage: React.FC = () => {
           <div className="lg:col-span-1 flex justify-center pt-2 lg:pt-5">
             <button
               onClick={handleSwapLocations}
-              className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 hover:border-slate-300 text-slate-600 transition-colors shadow-2xs"
+              className="p-2.5 rounded-xl border border-slate-200/80 hover:bg-slate-100 hover:border-slate-300 text-slate-600 transition-colors shadow-2xs"
               title="Swap Start and Destination"
             >
               <ArrowRightLeft className="w-4 h-4" />
@@ -347,7 +347,7 @@ export const CampusNavigatorPage: React.FC = () => {
 
           {/* Destination Dropdown */}
           <div className="lg:col-span-4 space-y-1.5">
-            <label className="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+            <label className="text-xs font-bold text-navy-950 flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
               <span>Destination</span>
             </label>
@@ -357,7 +357,7 @@ export const CampusNavigatorPage: React.FC = () => {
                 setDestLocId(e.target.value);
                 setDestEntId('');
               }}
-              className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"
+              className="w-full bg-slate-50 border border-slate-200/80 text-slate-800 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-600 focus:bg-white transition-all"
             >
               <optgroup label="Academic Blocks">
                 <option value="block-h">H Block (High-Rise Academic Tower)</option>
@@ -405,14 +405,14 @@ export const CampusNavigatorPage: React.FC = () => {
           <div className="lg:col-span-3 flex items-center gap-2 pt-2 lg:pt-5">
             <button
               onClick={handleCalculateRoute}
-              className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all shadow-md shadow-indigo-500/20 flex items-center justify-center gap-2"
+              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all shadow-subtle flex items-center justify-center gap-2"
             >
               <Navigation className="w-4 h-4" />
               <span>Find Route</span>
             </button>
             <button
               onClick={handleClearRoute}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition-colors"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition-colors border border-slate-200/80"
               title="Clear highlighted route"
             >
               <X className="w-4 h-4" />
@@ -436,11 +436,11 @@ export const CampusNavigatorPage: React.FC = () => {
                 onClick={() => setViewMode('3d')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
                   viewMode === '3d'
-                    ? 'bg-white text-indigo-700 shadow-sm'
+                    ? 'bg-white text-navy-950 shadow-subtle'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Box className="w-3.5 h-3.5" />
+                <Box className={`w-3.5 h-3.5 ${viewMode === '3d' ? 'text-teal-600' : ''}`} />
                 <span>3D Interactive Map</span>
               </button>
 
@@ -448,11 +448,11 @@ export const CampusNavigatorPage: React.FC = () => {
                 onClick={() => setViewMode('2d')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all ${
                   viewMode === '2d'
-                    ? 'bg-white text-indigo-700 shadow-sm'
+                    ? 'bg-white text-navy-950 shadow-subtle'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <MapIcon className="w-3.5 h-3.5" />
+                <MapIcon className={`w-3.5 h-3.5 ${viewMode === '2d' ? 'text-teal-600' : ''}`} />
                 <span>2D Schematic Diagram</span>
               </button>
             </div>
@@ -464,7 +464,7 @@ export const CampusNavigatorPage: React.FC = () => {
                   onClick={() => setShowPathJunctions((prev) => !prev)}
                   className={`text-[11px] px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
                     showPathJunctions 
-                      ? 'bg-indigo-50 border-indigo-300 text-indigo-700' 
+                      ? 'bg-teal-50 border-teal-300 text-teal-800' 
                       : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
                   }`}
                   title="Toggle pedestrian pathway junctions"
@@ -535,7 +535,7 @@ export const CampusNavigatorPage: React.FC = () => {
             >
               {/* Compass Rose Inset */}
               <div className="absolute top-4 right-4 z-10 bg-slate-900/80 backdrop-blur-md border border-slate-700/60 p-2.5 rounded-2xl flex flex-col items-center shadow-lg pointer-events-none">
-                <div className="w-6 h-6 rounded-full border border-indigo-400/40 flex items-center justify-center text-[10px] font-black text-indigo-300">
+                <div className="w-6 h-6 rounded-full border border-teal-400/40 flex items-center justify-center text-[10px] font-black text-teal-300">
                   N
                 </div>
                 <span className="text-[9px] text-slate-400 font-semibold tracking-tighter mt-0.5">COMPASS</span>
@@ -659,7 +659,7 @@ export const CampusNavigatorPage: React.FC = () => {
                     <polyline
                       points={routePointsString}
                       fill="none"
-                      stroke="#818CF8"
+                      stroke="#14B8A6"
                       strokeWidth="5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -677,7 +677,7 @@ export const CampusNavigatorPage: React.FC = () => {
           
           {/* A. Active Route Guidance Summary Card */}
           {activeRoute && activeRoute.success ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-subtle space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all space-y-4">
               
               {/* Header metrics */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -688,8 +688,8 @@ export const CampusNavigatorPage: React.FC = () => {
                   </h3>
                 </div>
                 <div className="text-right">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full font-extrabold text-xs">
-                    <Clock className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-200/60 text-teal-800 rounded-full font-extrabold text-xs">
+                    <Clock className="w-3.5 h-3.5 text-teal-600" />
                     <span>~{activeRoute.estimatedMinutes} min walk</span>
                   </div>
                 </div>
@@ -703,16 +703,16 @@ export const CampusNavigatorPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-500 font-semibold uppercase">Pedestrian Pace</span>
-                  <p className="text-base font-black text-indigo-600">~1.25 m/sec</p>
+                  <p className="text-base font-black text-teal-700">~1.25 m/sec</p>
                 </div>
               </div>
 
               {/* Step-by-Step Guided Navigation Flight Controls */}
               {viewMode === '3d' && activeRoute.steps.length > 1 && (
-                <div className="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
+                <div className="bg-navy-950 text-white p-3.5 rounded-2xl border border-navy-900 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                    <span className="text-xs font-bold text-teal-300 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                       <span>3D Guided Camera Tour</span>
                     </span>
                     <span className="text-[11px] font-mono text-slate-400">
@@ -731,7 +731,7 @@ export const CampusNavigatorPage: React.FC = () => {
                     </button>
                     <div className="flex-1 bg-slate-800 rounded-full h-2 overflow-hidden">
                       <div 
-                        className="bg-indigo-500 h-full transition-all duration-300"
+                        className="bg-teal-500 h-full transition-all duration-300"
                         style={{
                           width: `${((currentStepIndex + 1) / activeRoute.steps.length) * 100}%`,
                         }}
@@ -740,7 +740,7 @@ export const CampusNavigatorPage: React.FC = () => {
                     <button
                       onClick={handleNextStep}
                       disabled={currentStepIndex === activeRoute.steps.length - 1}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:hover:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1 transition-colors"
+                      className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:hover:bg-teal-600 text-white text-xs font-semibold flex items-center gap-1 transition-colors shadow-subtle"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -762,7 +762,7 @@ export const CampusNavigatorPage: React.FC = () => {
                       onClick={() => handleJumpToStep(idx)}
                       className={`p-3 rounded-xl border transition-all flex items-start gap-3 shadow-2xs cursor-pointer ${
                         isCurrent
-                          ? 'border-indigo-400 bg-indigo-50/70 ring-1 ring-indigo-300'
+                          ? 'border-teal-400 bg-teal-50/70 ring-1 ring-teal-300'
                           : 'border-slate-100 bg-white hover:border-slate-200'
                       }`}
                     >
@@ -771,7 +771,7 @@ export const CampusNavigatorPage: React.FC = () => {
                       </div>
                       <div className="space-y-0.5 text-xs flex-1">
                         <div className="flex items-center justify-between">
-                          <span className={`font-extrabold ${isCurrent ? 'text-indigo-900' : 'text-navy-900'}`}>
+                          <span className={`font-extrabold ${isCurrent ? 'text-teal-900' : 'text-navy-900'}`}>
                             Step {step.stepNumber}
                           </span>
                           {step.distanceMeters > 0 && (
@@ -814,10 +814,10 @@ export const CampusNavigatorPage: React.FC = () => {
 
           {/* B. Building Inspector Detail Card */}
           {selectedLocation ? (
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-subtle space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
+                  <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/60">
                     {selectedLocation.type.toUpperCase()}
                   </span>
                   <h3 className="text-lg font-extrabold text-navy-900 mt-1">
@@ -846,12 +846,12 @@ export const CampusNavigatorPage: React.FC = () => {
 
               {/* Library information from user specification */}
               {selectedLocation.libraryInfo && (
-                <div className="bg-blue-50/80 border border-blue-200/70 p-3.5 rounded-2xl space-y-1">
-                  <div className="flex items-center gap-1.5 text-blue-900 font-bold text-xs">
-                    <BookOpen className="w-4 h-4 text-blue-600 shrink-0" />
+                <div className="bg-teal-50/70 border border-teal-200/60 p-3.5 rounded-2xl space-y-1">
+                  <div className="flex items-center gap-1.5 text-teal-900 font-bold text-xs">
+                    <BookOpen className="w-4 h-4 text-teal-600 shrink-0" />
                     <span>Library & Academic Facilities</span>
                   </div>
-                  <p className="text-xs text-blue-800 leading-relaxed font-medium">
+                  <p className="text-xs text-teal-800 leading-relaxed font-medium">
                     {selectedLocation.libraryInfo}
                   </p>
                 </div>
@@ -881,7 +881,7 @@ export const CampusNavigatorPage: React.FC = () => {
                     const result = findCampusRoute(selectedLocation.id, destLocId);
                     setActiveRoute(result);
                   }}
-                  className="flex-1 text-xs py-2 px-3 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold rounded-xl transition-colors border border-slate-200/80 flex items-center justify-center gap-1.5"
+                  className="flex-1 text-xs py-2 px-3 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-bold rounded-xl transition-colors border border-slate-200/80 flex items-center justify-center gap-1.5 shadow-subtle"
                 >
                   <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Start Here</span>
@@ -893,9 +893,9 @@ export const CampusNavigatorPage: React.FC = () => {
                     const result = findCampusRoute(startLocId, selectedLocation.id);
                     setActiveRoute(result);
                   }}
-                  className="flex-1 text-xs py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition-colors border border-indigo-200/80 flex items-center justify-center gap-1.5"
+                  className="flex-1 text-xs py-2 px-3 bg-navy-950 hover:bg-teal-700 text-white font-bold rounded-xl transition-colors border border-navy-950 flex items-center justify-center gap-1.5 shadow-subtle"
                 >
-                  <Navigation className="w-3.5 h-3.5 text-indigo-600" />
+                  <Navigation className="w-3.5 h-3.5 text-teal-400" />
                   <span>Go Here</span>
                 </button>
               </div>
